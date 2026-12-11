@@ -9,13 +9,19 @@ const STATUS_BAYAR = ['belum', 'lunas'];
 
 const teks = (v) => (typeof v === 'string' ? v.trim() : '');
 
-/* Validasi body. Mengembalikan { error } atau { input } */
+/* Validasi body. Mendukung pelangganId atau input (nama, telepon, alamat). Mengembalikan { error } atau { input } */
 const bacaInput = async (b, penggunaId) => {
   const d = b ?? {};
 
-  const nama = teks(d.nama);
-  const telepon = teks(d.telepon).replace(/[^\d+]/g, '');
-  const alamat = teks(d.alamat);
+  let pelanggan = null;
+  if (d.pelangganId !== undefined && d.pelangganId !== null && d.pelangganId !== '') {
+    pelanggan = await pelangganModel.findPelangganById(Number(d.pelangganId));
+    if (!pelanggan) return { error: 'Pelanggan tidak ditemukan' };
+  }
+
+  const nama = pelanggan ? pelanggan.nama : teks(d.nama);
+  const telepon = pelanggan ? pelanggan.telepon : teks(d.telepon).replace(/[^\d+]/g, '');
+  const alamat = pelanggan ? pelanggan.alamat : teks(d.alamat);
   if (!nama || !alamat) return { error: 'Nama dan alamat wajib diisi' };
   if (telepon.length < 8) return { error: 'Nomor HP tidak valid' };
 

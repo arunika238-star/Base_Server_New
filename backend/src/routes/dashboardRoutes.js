@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const dashboardController = require('../controllers/dashboardController');
-router.get('/', dashboardController.getRingkasan);
+const { wajibLogin } = require('../middlewares_helpers/auth');
+
+router.get('/', wajibLogin, dashboardController.getRingkasan);
 
 module.exports = router;

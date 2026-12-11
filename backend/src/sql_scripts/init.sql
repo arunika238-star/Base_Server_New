@@ -1,10 +1,3 @@
-CREATE TABLE IF NOT EXISTS test_logs (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-
-INSERT INTO test_logs DEFAULT VALUES;
-
 CREATE TABLE IF NOT EXISTS layanan (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   nama         TEXT    NOT NULL,
@@ -72,6 +65,7 @@ WHERE NOT EXISTS (SELECT 1 FROM app_meta WHERE key = 'seeded');
 
 INSERT INTO staf (nama, username, passwordHash, role, aktif)
 SELECT column1, column2, column3, column4, column5 FROM (VALUES
+  ('Admin Laundry', 'admin',   '$2b$10$8QyX9xOGpLiNqxoaFBBAX.w0eGZXdqwpR3q9cytyWcima07c9k2hu', 'owner', 1),
   ('Briant David',  'briant',  '$2b$10$TAVWzSYilFU93eWr/fZrluW2M10PhQ2OJDW2Cdd1qa7reF8hIGJs.', 'owner', 1),
   ('Lestari Ceria', 'lestari', '$2b$10$jy3rCY1lxQFliTwdMuVok.hazJlZrwZK8i0r5V9423/ahX5nWG.8y', 'staf',  1)
 )

@@ -1,0 +1,102 @@
+const { dbRun, dbGet, dbAll } = require('../middlewares_helpers/sqlite3_helpers');
+
+/**
+ * Mengambil seluruh pelanggan beserta jumlah pesanan masing-masing.
+ */
+const findAllPelanggan = async () => {
+  return await dbAll(`
+    SELECT pl.id, pl.nama, pl.telepon, pl.alamat,
+           COUNT(p.id) AS jumlahPesanan
+    FROM pelanggan pl
+    LEFT JOIN pesanan p ON p.pelangganId = pl.id
+    GROUP BY pl.id
+    ORDER BY pl.id DESC
+  `);
+};
+
+/**
+ * Mengambil satu pelanggan berdasarkan ID.
+ */
+const findPelangganById = async (id) => {
+  if (!Number.isInteger(id)) return undefined;
+  return await dbGet(
+    `SELECT pl.id, pl.nama, pl.telepon, pl.alamat,
+            COUNT(p.id) AS jumlahPesanan
+     FROM pelanggan pl
+     LEFT JOIN pesanan p ON p.pelangganId = pl.id
+     WHERE pl.id = ?
+     GROUP BY pl.id`,
+    [id]
+  );
+};
+
+/**
+ * Mencari pelanggan berdasarkan nomor telepon (unik).
+ */
+const findPelangganByTelepon = async (telepon) => {
+  return await dbGet('SELECT * FROM pelanggan WHERE telepon = ?', [telepon]);
+};
+
+/**
+ * Membuat data pelanggan baru.
+ */
+const createPelanggan = async ({ nama, telepon, alamat }) => {
+  const { lastID } = await dbRun(
+    'INSERT INTO pelanggan (nama, telepon, alamat) VALUES (?, ?, ?)',
+    [nama, telepon, alamat]
+  );
+  return await findPelangganById(lastID);
+};
+
+/**
+ * Memperbarui data pelanggan berdasarkan ID.
+ */
+const updatePelanggan = async (id, { nama, telepon, alamat }) => {
+  await dbRun(
+    'UPDATE pelanggan SET nama = ?, telepon = ?, alamat = ? WHERE id = ?',
+    [nama, telepon, alamat, id]
+  );
+  return await findPelangganById(id);
+};
+
+/**
+ * Menghapus pelanggan berdasarkan ID.
+ */
+const deletePelanggan = async (id) => {
+  const { changes } = await dbRun('DELETE FROM pelanggan WHERE id = ?', [id]);
+  return changes > 0;
+};
+
+/**
+ * Mengecek apakah pelanggan sudah memiliki transaksi pesanan.
+ */
+const isPelangganUsed = async (id) => {
+  const row = await dbGet(
+    'SELECT COUNT(*) AS n FROM pesanan WHERE pelangganId = ?',
+    [id]
+  );
+  return row.n > 0;
+};
+
+/**
+ * Mencari pelanggan berdasarkan nomor telepon; jika belum ada maka dibuat baru.
+ * Digunakan saat membuat/mengubah pesanan dari kasir.
+ */
+const findOrCreatePelanggan = async (nama, telepon, alamat) => {
+  const existing = await findPelangganByTelepon(telepon);
+  if (existing) {
+    return existing;
+  }
+  return await createPelanggan({ nama, telepon, alamat });
+};
+
+module.exports = {
+  findAllPelanggan,
+  findPelangganById,
+  findPelangganByTelepon,
+  createPelanggan,
+  updatePelanggan,
+  deletePelanggan,
+  isPelangganUsed,
+  findOrCreatePelanggan,
+};

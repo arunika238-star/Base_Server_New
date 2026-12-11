@@ -1,22 +1,35 @@
 # Laundry Ceria
 
-Project dipisah menjadi `frontend` (Vite + React + Axios) dan `backend` (Express + SQLite dari ZIP referensi).
+Aplikasi manajemen laundry berbasis **Node.js + Express + SQLite** (satu server untuk semua platform) dan **React + TypeScript** (Vite).
 
-## Menjalankan frontend
-```bash
-cd frontend
-npm install
-copy .env.example .env
-npm run dev
-```
-Frontend wajib berjalan di **http://localhost:5173**. Vite dikonfigurasi `strictPort: true`.
+## Struktur Project
 
-## Menjalankan backend
+- `backend/` — REST API Node.js + Express + SQLite3 (`http://localhost:3000`)
+- `frontend/` — Web Admin React + TypeScript (`http://localhost:5173`)
+
+## Menjalankan Backend
+
 ```bash
 cd backend
 npm install
 npm start
 ```
-Backend referensi dipertahankan seminimal mungkin. Frontend memiliki mode demo interaktif (data disimpan di localStorage) sehingga semua halaman dapat dicoba tanpa API. Axios telah disiapkan di `frontend/src/api.js`; atur `VITE_API_URL` pada `.env` untuk menghubungkan API. Endpoint referensi backend saat ini belum memasang seluruh route laundry/auth pada `server.js`, jadi integrasi data permanen memerlukan route tersebut diaktifkan dan disesuaikan.
 
-Akun demo: masukkan email/kata sandi apa saja di halaman login, atau buat akun melalui registrasi.
+Database `backend/database.sqlite` dibuat dan diisi data awal secara otomatis dari `src/sql_scripts/init.sql` saat server pertama kali dijalankan.
+
+## Menjalankan Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend berjalan di **http://localhost:5173** dan terhubung ke API backend (`VITE_API_URL=http://localhost:3000/api`).
+
+## Akun Default Server
+
+- **Username**: `admin`
+- **Password**: `admin123`
+
+Atau buat akun baru melalui halaman `/register`.
