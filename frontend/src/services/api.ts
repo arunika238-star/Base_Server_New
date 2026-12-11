@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 export const TOKEN_KEY = 'ceria_token';
+export const CUSTOMER_TOKEN_KEY = 'ceria_pelanggan_token';
 
 /**
  * Instance Axios terpusat yang mengarah ke satu server Node.js + SQLite.
@@ -13,7 +14,9 @@ const api = axios.create({
 
 // Otomatis menyisipkan token JWT di header Authorization setiap kali request dikirim
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
+  const url = String(config.url || '');
+  const isPelangganApi = url.includes('/auth/pelanggan');
+  const token = localStorage.getItem(isPelangganApi ? CUSTOMER_TOKEN_KEY : TOKEN_KEY);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -26,11 +29,19 @@ api.interceptors.response.use(
   (error) => {
     const url = String(error?.config?.url || '');
     const isAuthAttempt =
-      url.includes('/auth/login') || url.includes('/auth/register');
+      url.includes('/auth/login') ||
+      url.includes('/auth/register') ||
+      url.includes('/auth/pelanggan/login') ||
+      url.includes('/auth/pelanggan/register');
 
     if (error?.response?.status === 401 && !isAuthAttempt) {
-      localStorage.removeItem(TOKEN_KEY);
-      window.dispatchEvent(new Event('ceria:unauthorized'));
+      if (url.includes('/auth/pelanggan')) {
+        localStorage.removeItem(CUSTOMER_TOKEN_KEY);
+        window.dispatchEvent(new Event('ceria:pelanggan-unauthorized'));
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+        window.dispatchEvent(new Event('ceria:unauthorized'));
+      }
     }
     return Promise.reject(error);
   }

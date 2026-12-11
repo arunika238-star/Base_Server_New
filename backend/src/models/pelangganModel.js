@@ -38,14 +38,25 @@ const findPelangganByTelepon = async (telepon) => {
 };
 
 /**
- * Membuat data pelanggan baru.
+ * Membuat data pelanggan baru (opsional dengan passwordHash untuk login pelanggan).
  */
-const createPelanggan = async ({ nama, telepon, alamat }) => {
+const createPelanggan = async ({ nama, telepon, alamat, passwordHash = null }) => {
   const { lastID } = await dbRun(
-    'INSERT INTO pelanggan (nama, telepon, alamat) VALUES (?, ?, ?)',
-    [nama, telepon, alamat]
+    'INSERT INTO pelanggan (nama, telepon, alamat, passwordHash) VALUES (?, ?, ?, ?)',
+    [nama, telepon, alamat, passwordHash]
   );
   return await findPelangganById(lastID);
+};
+
+/**
+ * Mengaktifkan / memperbarui password serta data dasar pelanggan yang sudah ada.
+ */
+const activatePelangganAuth = async (id, { nama, alamat, passwordHash }) => {
+  await dbRun(
+    'UPDATE pelanggan SET nama = ?, alamat = ?, passwordHash = ? WHERE id = ?',
+    [nama, alamat, passwordHash, id]
+  );
+  return await findPelangganById(id);
 };
 
 /**
@@ -95,6 +106,7 @@ module.exports = {
   findPelangganById,
   findPelangganByTelepon,
   createPelanggan,
+  activatePelangganAuth,
   updatePelanggan,
   deletePelanggan,
   isPelangganUsed,

@@ -17,6 +17,14 @@ const findStafByUsername = async (username) => {
   return toStaf(await dbGet('SELECT * FROM staf WHERE username = ?', [username]));
 };
 
+const findDefaultActiveStaf = async () => {
+  return toStaf(
+    await dbGet(
+      "SELECT * FROM staf WHERE aktif = 1 ORDER BY CASE WHEN role = 'owner' THEN 0 ELSE 1 END, id ASC LIMIT 1"
+    )
+  );
+};
+
 const createStaf = async (d) => {
   const { lastID } = await dbRun(
     'INSERT INTO staf (nama, username, passwordHash, role, aktif) VALUES (?, ?, ?, ?, ?)',
@@ -57,6 +65,7 @@ module.exports = {
   findAllStaf,
   findStafById,
   findStafByUsername,
+  findDefaultActiveStaf,
   createStaf,
   updateStaf,
   deleteStaf,

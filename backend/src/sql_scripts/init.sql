@@ -9,10 +9,11 @@ CREATE TABLE IF NOT EXISTS layanan (
 );
 
 CREATE TABLE IF NOT EXISTS pelanggan (
-  id      INTEGER PRIMARY KEY AUTOINCREMENT,
-  nama    TEXT NOT NULL,
-  telepon TEXT NOT NULL UNIQUE,
-  alamat  TEXT NOT NULL
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  nama         TEXT NOT NULL,
+  telepon      TEXT NOT NULL UNIQUE,
+  alamat       TEXT NOT NULL,
+  passwordHash TEXT
 );
 
 CREATE TABLE IF NOT EXISTS staf (
@@ -25,16 +26,21 @@ CREATE TABLE IF NOT EXISTS staf (
 );
 
 CREATE TABLE IF NOT EXISTS pesanan (
-  id           INTEGER PRIMARY KEY AUTOINCREMENT,
-  pelangganId  INTEGER NOT NULL REFERENCES pelanggan(id),
-  layananId    INTEGER NOT NULL REFERENCES layanan(id),
-  jumlah       REAL    NOT NULL,
-  hargaSatuan  INTEGER NOT NULL,
-  totalHarga   INTEGER NOT NULL,
-  statusCucian TEXT    NOT NULL,
-  statusBayar  TEXT    NOT NULL,
-  tanggalMasuk TEXT    NOT NULL,
-  stafId       INTEGER NOT NULL REFERENCES staf(id)
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  pelangganId   INTEGER NOT NULL REFERENCES pelanggan(id),
+  layananId     INTEGER NOT NULL REFERENCES layanan(id),
+  jumlah        REAL    NOT NULL,
+  hargaSatuan   INTEGER NOT NULL,
+  totalHarga    INTEGER NOT NULL,
+  statusCucian  TEXT    NOT NULL,
+  statusBayar   TEXT    NOT NULL,
+  tanggalMasuk  TEXT    NOT NULL,
+  stafId        INTEGER NOT NULL REFERENCES staf(id),
+  metodeLayanan TEXT    NOT NULL DEFAULT 'antar_sendiri',
+  alamatAntar   TEXT    NOT NULL DEFAULT '',
+  jadwalJemput  TEXT    NOT NULL DEFAULT '',
+  biayaAntar    INTEGER NOT NULL DEFAULT 0,
+  catatan       TEXT    NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS app_meta (

@@ -4,6 +4,7 @@ const { dbRun, dbGet, dbAll } = require('../middlewares_helpers/sqlite3_helpers'
 const SELECT_PESANAN = `
   SELECT p.id, p.pelangganId, p.layananId, p.jumlah, p.hargaSatuan, p.totalHarga,
          p.statusCucian, p.statusBayar, p.tanggalMasuk, p.stafId,
+         p.metodeLayanan, p.alamatAntar, p.jadwalJemput, p.biayaAntar, p.catatan,
          pl.nama AS pelNama, pl.telepon AS pelTelepon, pl.alamat AS pelAlamat,
          l.nama AS layNama, l.deskripsi AS layDeskripsi, l.harga AS layHarga,
          l.satuan AS laySatuan, l.perJumlah AS layPerJumlah, l.estimasiHari AS layEstimasiHari,
@@ -28,6 +29,11 @@ const toPesanan = (r) => {
     statusBayar: r.statusBayar,
     tanggalMasuk: r.tanggalMasuk,
     stafId: r.stafId,
+    metodeLayanan: r.metodeLayanan || 'antar_sendiri',
+    alamatAntar: r.alamatAntar || '',
+    jadwalJemput: r.jadwalJemput || '',
+    biayaAntar: Number(r.biayaAntar || 0),
+    catatan: r.catatan || '',
     pelanggan: {
       id: r.pelangganId,
       nama: r.pelNama,
@@ -57,6 +63,15 @@ const findPesananById = async (id) => {
   return toPesanan(await dbGet(`${SELECT_PESANAN} WHERE p.id = ?`, [id]));
 };
 
+const findPesananByPelangganId = async (pelangganId) => {
+  if (!Number.isInteger(pelangganId)) return [];
+  const rows = await dbAll(
+    `${SELECT_PESANAN} WHERE p.pelangganId = ? ORDER BY p.tanggalMasuk DESC, p.id DESC`,
+    [pelangganId]
+  );
+  return rows.map(toPesanan);
+};
+
 // Nota berformat CL-0005 -> id 5
 const findPesananByNota = async (nota) => {
   const m = /^CL-(\d+)$/i.exec(String(nota ?? '').trim());
@@ -68,11 +83,17 @@ const createPesanan = async (d) => {
   const { lastID } = await dbRun(
     `INSERT INTO pesanan
        (pelangganId, layananId, jumlah, hargaSatuan, totalHarga,
-        statusCucian, statusBayar, tanggalMasuk, stafId)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        statusCucian, statusBayar, tanggalMasuk, stafId,
+        metodeLayanan, alamatAntar, jadwalJemput, biayaAntar, catatan)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       d.pelangganId, d.layananId, d.jumlah, d.hargaSatuan, d.totalHarga,
       d.statusCucian, d.statusBayar, d.tanggalMasuk, d.stafId,
+      d.metodeLayanan ?? 'antar_sendiri',
+      d.alamatAntar ?? '',
+      d.jadwalJemput ?? '',
+      d.biayaAntar ?? 0,
+      d.catatan ?? '',
     ]
   );
   return await findPesananById(lastID);
@@ -82,11 +103,18 @@ const updatePesanan = async (id, d) => {
   await dbRun(
     `UPDATE pesanan
      SET pelangganId = ?, layananId = ?, jumlah = ?, hargaSatuan = ?, totalHarga = ?,
-         statusCucian = ?, statusBayar = ?, tanggalMasuk = ?, stafId = ?
+         statusCucian = ?, statusBayar = ?, tanggalMasuk = ?, stafId = ?,
+         metodeLayanan = ?, alamatAntar = ?, jadwalJemput = ?, biayaAntar = ?, catatan = ?
      WHERE id = ?`,
     [
       d.pelangganId, d.layananId, d.jumlah, d.hargaSatuan, d.totalHarga,
-      d.statusCucian, d.statusBayar, d.tanggalMasuk, d.stafId, id,
+      d.statusCucian, d.statusBayar, d.tanggalMasuk, d.stafId,
+      d.metodeLayanan ?? 'antar_sendiri',
+      d.alamatAntar ?? '',
+      d.jadwalJemput ?? '',
+      d.biayaAntar ?? 0,
+      d.catatan ?? '',
+      id,
     ]
   );
   return await findPesananById(id);
@@ -111,6 +139,7 @@ const deletePesanan = async (id) => {
 module.exports = {
   findAllPesanan,
   findPesananById,
+  findPesananByPelangganId,
   findPesananByNota,
   createPesanan,
   updatePesanan,

@@ -15,6 +15,13 @@ export type SatuanLayanan = 'kg' | 'pcs';
 /** Role akun staf yang terdaftar di sistem. */
 export type RoleStaf = 'owner' | 'staf';
 
+/** Metode penjemputan & pengantaran laundry. */
+export type MetodeLayanan =
+  | 'antar_sendiri'
+  | 'pickup'
+  | 'delivery'
+  | 'pickup_delivery';
+
 /** Format respons standar dari server Node.js. */
 export interface ApiResponse<T> {
   success: boolean;
@@ -82,12 +89,27 @@ export interface Pesanan {
   statusBayar: StatusBayar;
   tanggalMasuk: string;
   stafId: number;
+  metodeLayanan?: MetodeLayanan;
+  alamatAntar?: string;
+  jadwalJemput?: string;
+  biayaAntar?: number;
+  catatan?: string;
   pelanggan: Pelanggan;
   layanan: Layanan;
   staf: {
     id: number;
     nama: string;
   };
+}
+
+/** Payload untuk membuat pesanan baru oleh pelanggan (dengan opsi Pick Up & Delivery). */
+export interface PelangganPesananInput {
+  layananId: number;
+  jumlah: number;
+  metodeLayanan: MetodeLayanan;
+  alamatAntar?: string;
+  jadwalJemput?: string;
+  catatan?: string;
 }
 
 /** Payload untuk membuat pesanan baru di server. */
@@ -111,4 +133,23 @@ export interface DashboardSummary {
   pesananSelesai: number;
   pendapatanBulanan: Array<{ bulan: string; total: number }>;
   pesananTerbaru: Pesanan[];
+}
+
+/** Hasil pelacakan nota publik dari /api/lacak/:nota. */
+export interface LacakNotaResult {
+  nota: string;
+  layanan: string;
+  jumlah: number;
+  satuan: SatuanLayanan;
+  totalHarga: number;
+  statusCucian: StatusCucian;
+  statusBayar: StatusBayar;
+  tanggalMasuk: string;
+  estimasiSelesai: string;
+}
+
+/** Data portal pelanggan yang sedang login (/api/auth/pelanggan/me). */
+export interface PelangganPortalData {
+  pelanggan: Pelanggan;
+  pesanan: Pesanan[];
 }

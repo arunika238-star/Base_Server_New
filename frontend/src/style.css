@@ -4,3 +4,134 @@
 @media(max-width:760px){.sidebar{transform:translateX(-100%);transition:.25s;width:260px;box-shadow:none}.sidebar.show{transform:translateX(0);box-shadow:10px 0 40px #1a302322}.close-mobile{display:block;margin-left:auto;border:0;background:none;color:#829087}.main{margin-left:0}.topbar{height:64px;padding:0 17px}.mobile-menu{display:grid;place-items:center;border:0;background:none;color:#53665a;padding:5px}.crumb{margin-right:auto;margin-left:10px}.date-chip{display:none}.top-actions{gap:12px}.profile-mini{padding-left:10px}.profile-mini>div:last-child{display:none}.content{padding:23px 16px 40px}.page-head{align-items:flex-start;gap:12px}.page-head h1{font-size:22px}.page-head p{max-width:330px;line-height:1.5}.page-head>.btn{white-space:nowrap;padding:10px;font-size:10px}.stats-grid{grid-template-columns:repeat(2,1fr)}.dashboard-grid,.bottom-grid,.profile-layout{grid-template-columns:1fr}.welcome-banner{padding:20px;height:160px}.welcome-banner h2{font-size:21px}.banner-art{width:115px;transform:scale(.8);margin-right:-10px}.banner-art .bubble{display:none}.process-board{grid-template-columns:1fr 1fr}.service-cards{grid-template-columns:1fr 1fr}.auth-screen{grid-template-columns:1fr}.auth-visual{display:none}.auth-form-side{min-height:100vh;padding:25px}.auth-mobile-logo{display:flex;align-items:center;gap:10px;margin-bottom:48px}.auth-form h2{font-size:25px}.compact{grid-template-columns:1fr 1fr}.searchbox{width:100%;flex:1}.toolbar{flex-wrap:wrap}.result-count{margin-left:0}.wrap-toolbar .filter-control{margin-left:auto}}
 @media(max-width:430px){.profile-mini{display:none}.page-head{flex-direction:column}.page-head>.btn{align-self:flex-start}.process-board,.service-cards{grid-template-columns:1fr}.compact{grid-template-columns:1fr 1fr}.welcome-banner p{max-width:230px}.banner-art{position:absolute;right:0;opacity:.65}.stat-card h2{font-size:19px}.top-actions{gap:5px}}
 @media print{.sidebar,.topbar,.page-head>.btn{display:none!important}.main{margin:0}.content{padding:0}.panel,.stat-card{break-inside:avoid}}
+
+
+/* --- Customer Login & Portal Pelanggan --- */
+.auth-visual.customer-visual{background:linear-gradient(145deg,#0f6a4f,#16845b 52%,#26a283)}
+.role-switcher{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f3f7f4;border:1px solid #e6eee9;border-radius:11px;padding:4px;margin-bottom:24px}
+.role-tab{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:8px;text-decoration:none;font-size:11px;font-weight:700;color:#6f8076;transition:.2s}
+.role-tab:hover{color:#16845b}
+.role-tab.active{background:#fff;color:#16845b;box-shadow:0 2px 8px #17382812}
+.input-with-icon{position:relative;display:flex;align-items:center}
+.input-with-icon .input-icon{position:absolute;left:12px;color:#8fa096;pointer-events:none}
+.input-with-icon input{padding-left:36px;padding-right:38px}
+.toggle-password{position:absolute;right:8px;border:0;background:transparent;color:#819288;padding:6px;display:grid;place-items:center;border-radius:6px}
+.toggle-password:hover{color:#16845b;background:#f2f8f4}
+.auth-error-box{background:#fff1f0;border:1px solid #fad2cf;color:#c94a4a;border-radius:8px;padding:10px 12px;font-size:11px;margin:4px 0 12px;line-height:1.5}
+.track-quick-btn{width:100%;margin-top:10px;border:1px dashed #cfe4d7;background:#f7fcf9;color:#16845b;border-radius:9px;padding:10px 12px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;transition:.2s}
+.track-quick-btn:hover{background:#ebf7f0;border-color:#9dd0b4}
+.track-modal-form .btn{width:100%;margin-bottom:10px}
+.track-result-card{margin-top:14px;border:1px solid #e4efe8;background:#f8fcfa;border-radius:12px;padding:14px}
+.track-result-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:11px;border-bottom:1px solid #e7f0ea;margin-bottom:11px}
+.track-result-head small{display:block;font-size:8px;letter-spacing:1.2px;color:#8a9a90;font-weight:800}
+.track-result-head b{font:800 15px 'Plus Jakarta Sans';color:#16845b}
+.track-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.track-result-grid small{display:block;font-size:9px;color:#8c9a92}
+.track-result-grid b{display:block;font-size:11px;color:#2c4235;margin-top:3px}
+
+/* Portal Pelanggan */
+.customer-portal{min-height:100vh;background:#f6f8f7}
+.portal-topbar{height:72px;background:#fff;border-bottom:1px solid #e9efeb;padding:0 36px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.portal-brand{display:flex;align-items:center;gap:11px}
+.portal-brand b{font:800 18px 'Plus Jakarta Sans';letter-spacing:-.7px;display:block}
+.portal-brand b span{color:#159263}
+.portal-brand small{display:block;color:#9aa9a1;font-size:9px;letter-spacing:1.5px;font-weight:700;margin-top:2px}
+.portal-topbar-actions{display:flex;align-items:center;gap:10px}
+.portal-content{max-width:1180px;margin:0 auto;padding:28px 24px 48px}
+.portal-hero{height:auto;min-height:146px}
+.portal-meta-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.portal-meta-chips span{display:inline-flex;align-items:center;gap:5px;background:#ffffffc9;border:1px solid #d8ecdf;color:#355543;font-size:10px;font-weight:600;padding:6px 10px;border-radius:20px}
+.portal-avatar-badge{width:64px;height:64px;border-radius:18px;background:#16845b;color:#fff;display:grid;place-items:center;font:800 22px 'Plus Jakarta Sans';flex-shrink:0;box-shadow:0 10px 22px #16845b25}
+.portal-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start}
+.portal-empty{text-align:center;padding:34px 16px;color:#829288}
+.portal-empty svg{color:#16845b;margin-bottom:8px}
+.portal-empty b{display:block;font-size:13px;color:#304639;margin-bottom:4px}
+.portal-empty p{font-size:11px;margin:0 auto;max-width:340px;line-height:1.6}
+.portal-order-list{display:grid;gap:12px}
+.portal-order-card{border:1px solid #e9efeb;border-radius:12px;padding:15px;background:#fcfefd}
+.portal-order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.portal-order-top h4{font:700 14px 'Plus Jakarta Sans';margin:4px 0 3px;color:#24392e}
+.portal-order-top small{font-size:10px;color:#86948c}
+.portal-order-right{text-align:right}
+.portal-order-right strong{display:block;font:800 14px 'Plus Jakarta Sans';color:#16845b;margin-bottom:6px}
+.portal-order-badges{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.order-stepper{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding-top:12px;border-top:1px solid #edf2ee}
+.order-step{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;color:#a0aca5}
+.order-step .step-dot{width:10px;height:10px;border-radius:50%;background:#dce5df;border:2px solid #fff;box-shadow:0 0 0 1px #cfdcd4}
+.order-step small{font-size:8px;font-weight:600;line-height:1.2}
+.order-step.done{color:#16845b}
+.order-step.done .step-dot{background:#16845b;box-shadow:0 0 0 2px #d8f1e3}
+
+@media(max-width:760px){
+  .portal-topbar{padding:0 16px}
+  .portal-content{padding:20px 14px 36px}
+  .portal-grid{grid-template-columns:1fr}
+  .portal-avatar-badge{display:none}
+  .portal-order-top{flex-direction:column}
+  .portal-order-right{text-align:left}
+  .portal-order-badges{justify-content:flex-start}
+}
+
+
+/* --- Portal Pelanggan: Buat Pesanan, Pick Up & Delivery, Filter, Struk --- */
+.portal-chip-action{display:inline-flex;align-items:center;gap:5px;background:#16845b;color:#fff;border:0;border-radius:20px;padding:6px 12px;font-size:10px;font-weight:700;transition:.2s}
+.portal-chip-action:hover{background:#0e704c}
+.portal-filter-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.portal-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.portal-tab{border:1px solid #e5ede8;background:#f7faf8;color:#6c7d73;border-radius:8px;padding:7px 11px;font-size:10px;font-weight:700;transition:.2s}
+.portal-tab:hover{color:#16845b;border-color:#bfe2ce}
+.portal-tab.active{background:#eaf7f0;color:#138457;border-color:#bce3cd}
+.portal-search{width:230px;height:33px}
+.portal-order-id-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.metode-pill{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;background:#eef4ff;color:#4f78c4}
+.metode-pill.antar_sendiri{background:#f2f6f4;color:#6e7e75}
+.metode-pill.pickup{background:#fff4e8;color:#c9842c}
+.metode-pill.delivery{background:#eef4ff;color:#4f78c4}
+.metode-pill.pickup_delivery{background:#e9f7ef;color:#138455}
+.portal-logistics-strip{display:flex;flex-wrap:wrap;gap:12px;background:#f5faf7;border:1px solid #e6f2eb;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:10px;color:#476253}
+.portal-logistics-strip span{display:inline-flex;align-items:center;gap:5px}
+.portal-order-note{display:flex;align-items:center;gap:6px;font-size:10px;color:#6e7e75;margin-bottom:10px;font-style:italic}
+.portal-order-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:11px;padding-top:9px;border-top:1px dashed #ebf0ed}
+.portal-link-btn{border:0;background:none;color:#16845b;font-size:10px;font-weight:700;padding:4px 6px;border-radius:6px;display:inline-flex;align-items:center;gap:5px}
+.portal-link-btn:hover{background:#edf8f1}
+.portal-link-btn.danger{color:#c94a4a}
+.portal-link-btn.danger:hover{background:#fff1f0}
+.portal-service-cta{display:flex;align-items:center;gap:8px}
+.mini-order-btn{border:1px solid #cce7d7;background:#eff9f3;color:#16845b;border-radius:7px;padding:5px 9px;font-size:9px;font-weight:700;transition:.2s}
+.mini-order-btn:hover{background:#16845b;color:#fff;border-color:#16845b}
+
+/* Metode Pick Up & Delivery Grid dalam Modal */
+.metode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metode-option{border:1px solid #e3ebe6;background:#fff;border-radius:10px;padding:10px 11px;text-align:left;transition:.2s;color:#45584d}
+.metode-option:hover{border-color:#9dd0b4;background:#f9fcfa}
+.metode-option.selected{border-color:#16845b;background:#eff9f3;box-shadow:0 0 0 2px #16845b18}
+.metode-option-head{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:3px;color:#263d30}
+.metode-option.selected .metode-option-head{color:#16845b}
+.metode-option small{display:block;font-size:9px;font-weight:700;color:#7e8e84}
+.metode-option.selected small{color:#16845b}
+.metode-desc{font-size:10px;color:#78887f;margin:7px 0 0;line-height:1.5}
+.order-breakdown{background:#f5faf7;border:1px solid #e3f0e8;border-radius:10px;padding:12px;margin:6px 0 13px;display:grid;gap:7px}
+.order-breakdown>div{display:flex;justify-content:space-between;font-size:10px;color:#6c7d73}
+.order-breakdown b{color:#2c4235}
+.order-breakdown .breakdown-total{border-top:1px dashed #cfe4d7;padding-top:8px;margin-top:2px;font-size:11px}
+.order-breakdown .breakdown-total b{font-size:14px;color:#16845b}
+
+/* Detail Nota & Struk Modal */
+.receipt-box{border:1px solid #e7efea;border-radius:12px;padding:15px;background:#fbfdfc}
+.receipt-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px dashed #dbe7e0;margin-bottom:12px}
+.receipt-head small{display:block;font-size:8px;letter-spacing:1.4px;color:#89988f;font-weight:800}
+.receipt-head b{font:800 16px 'Plus Jakarta Sans';color:#16845b}
+.receipt-rows{display:grid;gap:9px}
+.receipt-rows>div{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#7a8980}
+.receipt-rows b{color:#2d4336;text-align:right}
+.receipt-rows .receipt-total{border-top:1px dashed #dbe7e0;padding-top:10px;margin-top:4px;font-size:11px}
+.receipt-rows .receipt-total b{font-size:15px;color:#16845b}
+.receipt-actions{display:flex;gap:10px;margin-top:15px}
+.receipt-actions .btn{flex:1}
+
+@media(max-width:760px){
+  .portal-topbar-actions{gap:6px}
+  .portal-topbar-actions .btn{padding:8px 10px;font-size:10px}
+  .portal-search{width:100%}
+  .metode-grid{grid-template-columns:1fr}
+}

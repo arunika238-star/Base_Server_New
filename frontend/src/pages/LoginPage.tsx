@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ChevronRight, Shirt } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Shirt, Sparkles, UserRound } from 'lucide-react';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import * as authService from '../services/authService';
@@ -78,6 +78,15 @@ export function LoginPage({ registerMode = false, onAuthenticated }: LoginPagePr
             <b>
               Laundry<span>Ceria.</span>
             </b>
+          </div>
+
+          <div className="role-switcher" role="tablist" aria-label="Pilih jenis akun">
+            <Link to="/pelanggan/login" className="role-tab">
+              <UserRound size={14} /> Pelanggan
+            </Link>
+            <Link to="/login" className="role-tab active">
+              <Sparkles size={14} /> Staf / Kasir
+            </Link>
           </div>
 
           <div className="eyebrow">

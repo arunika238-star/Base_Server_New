@@ -1,6 +1,12 @@
 import { Trash2 } from 'lucide-react';
 import type { Pesanan } from '../types/laundry';
-import { formatRupiah, formatTanggal, labelStatusBayar, labelStatusCucian } from '../utils/format';
+import {
+  formatRupiah,
+  formatTanggal,
+  labelMetodeLayanan,
+  labelStatusBayar,
+  labelStatusCucian,
+} from '../utils/format';
 import { StatusBadge } from './StatusBadge';
 
 interface OrderTableProps {
@@ -40,7 +46,14 @@ export function OrderTable({ orders, onDelete, showDetails = false }: OrderTable
               <td className="id-cell">{order.nota}</td>
               <td>
                 <b>{order.pelanggan.nama}</b>
-                <small>{order.layanan.nama}</small>
+                <small>
+                  {order.layanan.nama}
+                  {showDetails &&
+                  order.metodeLayanan &&
+                  order.metodeLayanan !== 'antar_sendiri'
+                    ? ` · ${labelMetodeLayanan(order.metodeLayanan)}`
+                    : ''}
+                </small>
               </td>
               {showDetails && (
                 <td>

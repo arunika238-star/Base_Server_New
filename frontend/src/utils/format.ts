@@ -1,4 +1,4 @@
-import type { StatusBayar, StatusCucian } from '../types/laundry';
+import type { MetodeLayanan, StatusBayar, StatusCucian } from '../types/laundry';
 
 /** Memformat angka menjadi format mata uang Rupiah (contoh: Rp35.000). */
 export function formatRupiah(nominal: number): string {
@@ -29,6 +29,50 @@ export const DAFTAR_STATUS_CUCIAN: Array<{ value: StatusCucian; label: string }>
 export function labelStatusCucian(status: StatusCucian): string {
   const found = DAFTAR_STATUS_CUCIAN.find((item) => item.value === status);
   return found ? found.label : status;
+}
+
+/** Opsi metode Pick Up & Delivery beserta ongkos antar-jemput. */
+export const DAFTAR_METODE_LAYANAN: Array<{
+  value: MetodeLayanan;
+  label: string;
+  shortLabel: string;
+  desc: string;
+  biaya: number;
+}> = [
+  {
+    value: 'antar_sendiri',
+    label: 'Antar & Ambil Sendiri',
+    shortLabel: 'Datang ke Outlet',
+    desc: 'Serahkan dan ambil cucian langsung di outlet Laundry Ceria.',
+    biaya: 0,
+  },
+  {
+    value: 'pickup',
+    label: 'Pick Up (Jemput di Rumah)',
+    shortLabel: 'Pick Up',
+    desc: 'Kurir menjemput cucian kotor ke rumah Anda, ambil selesai di outlet.',
+    biaya: 5000,
+  },
+  {
+    value: 'delivery',
+    label: 'Delivery (Antar ke Rumah)',
+    shortLabel: 'Delivery',
+    desc: 'Antar cucian ke outlet, kurir mengantar cucian bersih ke rumah.',
+    biaya: 5000,
+  },
+  {
+    value: 'pickup_delivery',
+    label: 'Pick Up + Delivery',
+    shortLabel: 'Antar-Jemput',
+    desc: 'Kurir jemput cucian kotor dan antar kembali setelah selesai.',
+    biaya: 8000,
+  },
+];
+
+/** Mengubah kode metode layanan menjadi label singkat yang mudah dibaca. */
+export function labelMetodeLayanan(metode?: MetodeLayanan): string {
+  const found = DAFTAR_METODE_LAYANAN.find((m) => m.value === metode);
+  return found ? found.shortLabel : 'Datang ke Outlet';
 }
 
 /** Mengubah kode status bayar dari database menjadi label yang mudah dibaca. */
