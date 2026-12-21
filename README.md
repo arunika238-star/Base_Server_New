@@ -4,18 +4,18 @@ Aplikasi manajemen laundry berbasis **Node.js + Express + SQLite** (satu server 
 
 ## Struktur Project
 
-- `backend/` — REST API Node.js + Express + SQLite3 (`http://localhost:3000`)
+- `base_server/` — REST API Node.js + Express + SQLite3 (`http://localhost:3000`)
 - `frontend/` — Web Admin React + TypeScript (`http://localhost:5173`)
 
 ## Menjalankan Backend
 
 ```bash
-cd backend
+cd base_server
 npm install
 npm start
 ```
 
-Database `backend/database.sqlite` dibuat dan diisi data awal secara otomatis dari `src/sql_scripts/init.sql` saat server pertama kali dijalankan.
+Database `base_server/database.sqlite` dibuat dan diisi data awal secara otomatis dari `src/sql_scripts/init.sql` saat server pertama kali dijalankan.
 
 ## Menjalankan Frontend
 
