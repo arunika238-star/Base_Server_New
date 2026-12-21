@@ -6,6 +6,7 @@ Aplikasi manajemen laundry berbasis **Node.js + Express + SQLite** (satu server 
 
 - `base_server/` — REST API Node.js + Express + SQLite3 (`http://localhost:3000`)
 - `frontend/` — Web Admin React + TypeScript (`http://localhost:5173`)
+- `ceria-laundry-mobile/` — Aplikasi Mobile React Native + Expo (`Pelanggan` & `Staf/Owner`)
 
 ## Menjalankan Backend
 
@@ -26,6 +27,16 @@ npm run dev
 ```
 
 Frontend berjalan di **http://localhost:5173** dan terhubung ke API backend (`VITE_API_URL=http://localhost:3000/api`).
+
+## Menjalankan Mobile (Expo)
+
+```bash
+cd ceria-laundry-mobile
+npm install
+npx expo start
+```
+
+Untuk pengujian di HP fisik (Expo Go), pastikan HP dan komputer berada di jaringan Wi-Fi yang sama. URL API otomatis mengikuti host Expo dev server, atau dapat diubah langsung melalui ikon pengaturan di layar Login maupun file `.env` (`EXPO_PUBLIC_API_URL=http://<IP_KOMPUTER>:3000/api`).
 
 ## Akun Default Server
 
