@@ -4,7 +4,7 @@ const { dbRun, dbGet, dbAll } = require('../middlewares_helpers/sqlite3_helpers'
 const SELECT_PESANAN = `
   SELECT p.id, p.pelangganId, p.layananId, p.jumlah, p.hargaSatuan, p.totalHarga,
          p.statusCucian, p.statusBayar, p.tanggalMasuk, p.stafId,
-         p.metodeLayanan, p.alamatAntar, p.jadwalJemput, p.biayaAntar, p.catatan,
+         p.metodeLayanan, p.alamatAntar, p.jadwalJemput, p.biayaAntar, p.catatan, p.waktuBayar,
          pl.nama AS pelNama, pl.telepon AS pelTelepon, pl.alamat AS pelAlamat,
          l.nama AS layNama, l.deskripsi AS layDeskripsi, l.harga AS layHarga,
          l.satuan AS laySatuan, l.perJumlah AS layPerJumlah, l.estimasiHari AS layEstimasiHari,
@@ -34,6 +34,7 @@ const toPesanan = (r) => {
     jadwalJemput: r.jadwalJemput || '',
     biayaAntar: Number(r.biayaAntar || 0),
     catatan: r.catatan || '',
+    waktuBayar: r.waktuBayar || 'bayar_outlet',
     pelanggan: {
       id: r.pelangganId,
       nama: r.pelNama,
@@ -84,8 +85,8 @@ const createPesanan = async (d) => {
     `INSERT INTO pesanan
        (pelangganId, layananId, jumlah, hargaSatuan, totalHarga,
         statusCucian, statusBayar, tanggalMasuk, stafId,
-        metodeLayanan, alamatAntar, jadwalJemput, biayaAntar, catatan)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        metodeLayanan, alamatAntar, jadwalJemput, biayaAntar, catatan, waktuBayar)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       d.pelangganId, d.layananId, d.jumlah, d.hargaSatuan, d.totalHarga,
       d.statusCucian, d.statusBayar, d.tanggalMasuk, d.stafId,
@@ -94,6 +95,7 @@ const createPesanan = async (d) => {
       d.jadwalJemput ?? '',
       d.biayaAntar ?? 0,
       d.catatan ?? '',
+      d.waktuBayar ?? 'bayar_outlet',
     ]
   );
   return await findPesananById(lastID);
@@ -104,7 +106,7 @@ const updatePesanan = async (id, d) => {
     `UPDATE pesanan
      SET pelangganId = ?, layananId = ?, jumlah = ?, hargaSatuan = ?, totalHarga = ?,
          statusCucian = ?, statusBayar = ?, tanggalMasuk = ?, stafId = ?,
-         metodeLayanan = ?, alamatAntar = ?, jadwalJemput = ?, biayaAntar = ?, catatan = ?
+         metodeLayanan = ?, alamatAntar = ?, jadwalJemput = ?, biayaAntar = ?, catatan = ?, waktuBayar = ?
      WHERE id = ?`,
     [
       d.pelangganId, d.layananId, d.jumlah, d.hargaSatuan, d.totalHarga,
@@ -114,6 +116,7 @@ const updatePesanan = async (id, d) => {
       d.jadwalJemput ?? '',
       d.biayaAntar ?? 0,
       d.catatan ?? '',
+      d.waktuBayar ?? 'bayar_outlet',
       id,
     ]
   );

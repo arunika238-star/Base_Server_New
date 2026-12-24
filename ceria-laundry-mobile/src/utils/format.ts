@@ -1,4 +1,9 @@
-import type { MetodeLayanan, StatusBayar, StatusCucian } from '../types/laundry';
+import type {
+  MetodeLayanan,
+  StatusBayar,
+  StatusCucian,
+  WaktuBayar,
+} from '../types/laundry';
 
 /** Memformat angka menjadi format mata uang Rupiah (contoh: Rp35.000). */
 export function formatRupiah(nominal: number): string {
@@ -84,6 +89,50 @@ export const DAFTAR_METODE_LAYANAN: Array<{
 export function labelMetodeLayanan(metode?: MetodeLayanan): string {
   const found = DAFTAR_METODE_LAYANAN.find((m) => m.value === metode);
   return found ? found.shortLabel : 'Datang ke Outlet';
+}
+
+/** Opsi waktu pembayaran tunai (Cash Only) untuk pelanggan. */
+export const DAFTAR_WAKTU_BAYAR: Array<{
+  value: WaktuBayar;
+  label: string;
+  shortLabel: string;
+  desc: string;
+}> = [
+  {
+    value: 'bayar_outlet',
+    label: 'Bayar Tunai di Outlet',
+    shortLabel: 'Tunai di Outlet',
+    desc: 'Bayar langsung ke kasir saat menyerahkan atau mengambil cucian di outlet.',
+  },
+  {
+    value: 'bayar_kurir',
+    label: 'Bayar Tunai ke Kurir',
+    shortLabel: 'Tunai ke Kurir',
+    desc: 'Siapkan uang tunai saat kurir menjemput atau mengantar cucian Anda.',
+  },
+];
+
+/** Mengubah kode waktu bayar tunai menjadi label yang mudah dibaca. */
+export function labelWaktuBayar(waktu?: WaktuBayar): string {
+  const found = DAFTAR_WAKTU_BAYAR.find((w) => w.value === waktu);
+  return found ? found.shortLabel : 'Tunai di Outlet';
+}
+
+/** Mengembalikan instruksi pembayaran tunai berdasarkan waktu bayar dan metode layanan. */
+export function instruksiBayarTunai(
+  waktu?: WaktuBayar,
+  metode?: MetodeLayanan
+): string {
+  if (waktu === 'bayar_kurir' && metode && metode !== 'antar_sendiri') {
+    if (metode === 'pickup') {
+      return 'Bayarkan uang tunai langsung kepada kurir saat penjemputan cucian kotor.';
+    }
+    if (metode === 'delivery') {
+      return 'Bayarkan uang tunai langsung kepada kurir saat cucian bersih diantar ke rumah.';
+    }
+    return 'Bayarkan uang tunai langsung kepada kurir saat penjemputan atau pengantaran cucian.';
+  }
+  return 'Bayarkan uang tunai langsung di kasir outlet Laundry Ceria saat menyerahkan atau mengambil cucian.';
 }
 
 /** Mengubah kode status bayar dari database menjadi label yang mudah dibaca. */

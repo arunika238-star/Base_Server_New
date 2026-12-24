@@ -73,6 +73,7 @@ const initializeDatabase = async () => {
   await ensurePesananCol('jadwalJemput', "TEXT NOT NULL DEFAULT ''");
   await ensurePesananCol('biayaAntar', 'INTEGER NOT NULL DEFAULT 0');
   await ensurePesananCol('catatan', "TEXT NOT NULL DEFAULT ''");
+  await ensurePesananCol('waktuBayar', "TEXT NOT NULL DEFAULT 'bayar_outlet'");
 
   // Berikan password demo pada akun pelanggan bawaan (Budi Santoso) jika belum punya password
   const demoCustomer = await getAsync(

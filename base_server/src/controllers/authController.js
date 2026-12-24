@@ -217,7 +217,9 @@ const BIAYA_ANTAR_MAP = {
   pickup_delivery: 8000,
 };
 
-/* POST /api/auth/pelanggan/pesanan — Pelanggan membuat pesanan baru (dengan opsi Pick Up & Delivery) */
+const WAKTU_BAYAR_VALID = ['bayar_outlet', 'bayar_kurir'];
+
+/* POST /api/auth/pelanggan/pesanan — Pelanggan membuat pesanan baru (dengan opsi Pick Up & Delivery & Cash Only) */
 const createPesananPelanggan = async (req, res) => {
   try {
     const pelanggan = res.locals.pelanggan;
@@ -228,6 +230,7 @@ const createPesananPelanggan = async (req, res) => {
       alamatAntar,
       jadwalJemput,
       catatan,
+      waktuBayar,
     } = req.body ?? {};
 
     const layanan = await layananModel.findLayananById(Number(layananId));
@@ -257,6 +260,16 @@ const createPesananPelanggan = async (req, res) => {
       return fail(res, 500, 'Belum ada staf aktif yang dapat memproses pesanan');
     }
 
+    const defaultWaktuBayar =
+      metodeLayanan === 'antar_sendiri' ? 'bayar_outlet' : 'bayar_kurir';
+    const waktuBayarFinal =
+      metodeLayanan === 'antar_sendiri'
+        ? 'bayar_outlet'
+        : waktuBayar ?? defaultWaktuBayar;
+    if (!WAKTU_BAYAR_VALID.includes(waktuBayarFinal)) {
+      return fail(res, 400, 'Pilihan waktu bayar tunai tidak valid');
+    }
+
     const biayaAntar = BIAYA_ANTAR_MAP[metodeLayanan];
     const subtotalLayanan = Math.round((layanan.harga * qty) / layanan.perJumlah);
     const totalHarga = subtotalLayanan + biayaAntar;
@@ -276,6 +289,7 @@ const createPesananPelanggan = async (req, res) => {
       jadwalJemput: String(jadwalJemput ?? '').trim(),
       biayaAntar,
       catatan: String(catatan ?? '').trim(),
+      waktuBayar: waktuBayarFinal,
     });
 
     success(res, 201, 'Pesanan berhasil dibuat', created);

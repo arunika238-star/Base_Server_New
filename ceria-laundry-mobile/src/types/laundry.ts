@@ -25,6 +25,9 @@ export type MetodeLayanan =
   | 'delivery'
   | 'pickup_delivery';
 
+/** Waktu pembayaran tunai (Cash Only) pilihan pelanggan. */
+export type WaktuBayar = 'bayar_outlet' | 'bayar_kurir';
+
 /** Format respons standar dari server Node.js. */
 export interface ApiResponse<T> {
   success: boolean;
@@ -97,6 +100,7 @@ export interface Pesanan {
   jadwalJemput?: string;
   biayaAntar?: number;
   catatan?: string;
+  waktuBayar?: WaktuBayar;
   pelanggan: Pelanggan;
   layanan: Layanan;
   staf: {
@@ -113,6 +117,7 @@ export interface PelangganPesananInput {
   alamatAntar?: string;
   jadwalJemput?: string;
   catatan?: string;
+  waktuBayar?: WaktuBayar;
 }
 
 /** Payload untuk membuat pesanan baru oleh staf/admin. */

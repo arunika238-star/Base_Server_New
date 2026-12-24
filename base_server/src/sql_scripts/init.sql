@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS pesanan (
   alamatAntar   TEXT    NOT NULL DEFAULT '',
   jadwalJemput  TEXT    NOT NULL DEFAULT '',
   biayaAntar    INTEGER NOT NULL DEFAULT 0,
-  catatan       TEXT    NOT NULL DEFAULT ''
+  catatan       TEXT    NOT NULL DEFAULT '',
+  waktuBayar    TEXT    NOT NULL DEFAULT 'bayar_outlet'
 );
 
 CREATE TABLE IF NOT EXISTS app_meta (

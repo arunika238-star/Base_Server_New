@@ -96,6 +96,7 @@ const createCucian = async (req, res) => {
       statusBayar: input.statusBayar,
       tanggalMasuk: input.tanggalMasuk,
       stafId: input.stafId,
+      waktuBayar: 'bayar_outlet',
     });
     success(res, 201, 'Transaksi berhasil dibuat', created);
   } catch (error) {
@@ -126,6 +127,7 @@ const updateCucian = async (req, res) => {
       statusBayar: input.statusBayar,
       tanggalMasuk: input.tanggalMasuk,
       stafId: input.stafId,
+      waktuBayar: p.waktuBayar || 'bayar_outlet',
     });
     success(res, 200, 'Transaksi berhasil diupdate', updated);
   } catch (error) {

@@ -20,11 +20,13 @@ import type { CustomerTabParamList } from '../../navigation/types';
 import { createPesananPelanggan } from '../../services/authService';
 import { fetchLayanan } from '../../services/layananService';
 import { colors, radius, shadow } from '../../theme/colors';
-import type { Layanan, MetodeLayanan } from '../../types/laundry';
+import type { Layanan, MetodeLayanan, WaktuBayar } from '../../types/laundry';
 import {
   ambilPesanError,
   DAFTAR_METODE_LAYANAN,
+  DAFTAR_WAKTU_BAYAR,
   formatRupiah,
+  labelWaktuBayar,
 } from '../../utils/format';
 
 type Route = RouteProp<CustomerTabParamList, 'Pesan'>;
@@ -40,6 +42,7 @@ export function BuatPesananScreen() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [jumlahText, setJumlahText] = useState('1');
   const [metode, setMetode] = useState<MetodeLayanan>('antar_sendiri');
+  const [waktuBayar, setWaktuBayar] = useState<WaktuBayar>('bayar_outlet');
   const [alamatAntar, setAlamatAntar] = useState(pelanggan?.alamat || '');
   const [jadwalJemput, setJadwalJemput] = useState('');
   const [catatan, setCatatan] = useState('');
@@ -75,6 +78,12 @@ export function BuatPesananScreen() {
       setAlamatAntar(pelanggan.alamat);
     }
   }, [pelanggan?.alamat, alamatAntar]);
+
+  useEffect(() => {
+    if (metode === 'antar_sendiri' && waktuBayar !== 'bayar_outlet') {
+      setWaktuBayar('bayar_outlet');
+    }
+  }, [metode, waktuBayar]);
 
   const selectedService = useMemo(
     () => layananList.find((item) => item.id === selectedId) || null,
@@ -120,6 +129,7 @@ export function BuatPesananScreen() {
         alamatAntar: metode === 'antar_sendiri' ? undefined : alamatAntar.trim(),
         jadwalJemput: jadwalJemput.trim() || undefined,
         catatan: catatan.trim() || undefined,
+        waktuBayar: metode === 'antar_sendiri' ? 'bayar_outlet' : waktuBayar,
       });
       await refreshPelangganData();
       setJumlahText('1');
@@ -127,9 +137,9 @@ export function BuatPesananScreen() {
       setCatatan('');
       Alert.alert(
         'Pesanan Berhasil Dibuat!',
-        `Nomor nota Anda: ${created.nota}\nTotal estimasi: ${formatRupiah(
+        `Nomor nota Anda: ${created.nota}\nTotal tagihan: ${formatRupiah(
           created.totalHarga
-        )}`,
+        )}\nPembayaran: ${labelWaktuBayar(created.waktuBayar)} (Cash Only)`,
         [{ text: 'Lihat Pesanan', onPress: () => navigation.navigate('Beranda') }]
       );
     } catch (err) {
@@ -280,6 +290,58 @@ export function BuatPesananScreen() {
           />
         </View>
 
+        <Text style={styles.sectionTitle}>4. Pembayaran (Tunai / Cash Only)</Text>
+        <View style={styles.cashNotice}>
+          <Ionicons name="cash-outline" size={18} color={colors.primaryDark} />
+          <Text style={styles.cashNoticeText}>
+            Saat ini Laundry Ceria hanya menerima pembayaran{' '}
+            <Text style={{ fontWeight: '800' }}>Tunai (Cash Only)</Text>. Status
+            pesanan akan menjadi <Text style={{ fontWeight: '800' }}>Lunas</Text>{' '}
+            setelah dikonfirmasi staf.
+          </Text>
+        </View>
+
+        <View style={styles.payOptions}>
+          {DAFTAR_WAKTU_BAYAR.filter(
+            (opt) => metode !== 'antar_sendiri' || opt.value === 'bayar_outlet'
+          ).map((opt) => {
+            const active =
+              (metode === 'antar_sendiri' ? 'bayar_outlet' : waktuBayar) ===
+              opt.value;
+            return (
+              <TouchableOpacity
+                key={opt.value}
+                activeOpacity={0.85}
+                onPress={() => setWaktuBayar(opt.value)}
+                style={[styles.payCard, active && styles.payCardActive]}
+              >
+                <Ionicons
+                  name={
+                    opt.value === 'bayar_kurir'
+                      ? 'bicycle-outline'
+                      : 'storefront-outline'
+                  }
+                  size={20}
+                  color={active ? colors.primary : colors.textSecondary}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={[styles.payTitle, active && { color: colors.primary }]}
+                  >
+                    {opt.label}
+                  </Text>
+                  <Text style={styles.payDesc}>{opt.desc}</Text>
+                </View>
+                <Ionicons
+                  name={active ? 'radio-button-on' : 'radio-button-off'}
+                  size={20}
+                  color={active ? colors.primary : colors.textLight}
+                />
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
         {/* Ringkasan Biaya */}
         <View style={styles.summaryCard}>
           <Text style={styles.summaryHead}>Ringkasan Estimasi</Text>
@@ -298,6 +360,15 @@ export function BuatPesananScreen() {
               {selectedMetode.biaya === 0
                 ? 'Gratis'
                 : formatRupiah(selectedMetode.biaya)}
+            </Text>
+          </View>
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>Pembayaran</Text>
+            <Text style={styles.summaryVal}>
+              {labelWaktuBayar(
+                metode === 'antar_sendiri' ? 'bayar_outlet' : waktuBayar
+              )}{' '}
+              (Cash)
             </Text>
           </View>
           <View style={styles.summaryTotalRow}>
@@ -439,6 +510,51 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginTop: 4,
     lineHeight: 14,
+  },
+  cashNotice: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+    borderRadius: radius.md,
+    padding: 10,
+    marginBottom: 8,
+  },
+  cashNoticeText: {
+    flex: 1,
+    fontSize: 11.5,
+    color: colors.primaryDark,
+    lineHeight: 16,
+  },
+  payOptions: {
+    gap: 8,
+  },
+  payCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: 12,
+  },
+  payCardActive: {
+    backgroundColor: colors.primaryLight,
+    borderColor: colors.primary,
+  },
+  payTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: colors.textHeading,
+  },
+  payDesc: {
+    fontSize: 11,
+    color: colors.textMuted,
+    marginTop: 2,
+    lineHeight: 15,
   },
   summaryCard: {
     marginTop: 14,

@@ -28,7 +28,9 @@ import {
   formatRupiah,
   formatTanggal,
   getInitials,
+  instruksiBayarTunai,
   labelMetodeLayanan,
+  labelWaktuBayar,
 } from '../../utils/format';
 
 type Nav = BottomTabNavigationProp<CustomerTabParamList, 'Beranda'>;
@@ -38,7 +40,7 @@ export function PelangganHomeScreen() {
   const { pelanggan, pesananPelanggan, refreshPelangganData } = useAuth();
 
   const [refreshing, setRefreshing] = useState(false);
-  const [filterStatus, setFilterStatus] = useState<'semua' | StatusCucian>('semua');
+  const [filterStatus, setFilterStatus] = useState<'semua' | 'belum_bayar' | StatusCucian>('semua');
   const [query, setQuery] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<Pesanan | null>(null);
   const [cancelingId, setCancelingId] = useState<number | null>(null);
@@ -58,13 +60,23 @@ export function PelangganHomeScreen() {
     const total = pesananPelanggan.length;
     const selesai = pesananPelanggan.filter((p) => p.statusCucian === 'selesai').length;
     const diproses = total - selesai;
-    return { total, diproses, selesai };
+    const unpaidOrders = pesananPelanggan.filter((p) => p.statusBayar === 'belum');
+    const unpaidCount = unpaidOrders.length;
+    const unpaidTotal = unpaidOrders.reduce((sum, p) => sum + Number(p.totalHarga || 0), 0);
+    return { total, diproses, selesai, unpaidCount, unpaidTotal };
   }, [pesananPelanggan]);
 
   const filteredOrders = useMemo(() => {
     const q = query.trim().toLowerCase();
     return pesananPelanggan.filter((p) => {
-      if (filterStatus !== 'semua' && p.statusCucian !== filterStatus) return false;
+      if (filterStatus === 'belum_bayar' && p.statusBayar !== 'belum') return false;
+      if (
+        filterStatus !== 'semua' &&
+        filterStatus !== 'belum_bayar' &&
+        p.statusCucian !== filterStatus
+      ) {
+        return false;
+      }
       if (!q) return true;
       return (
         p.nota.toLowerCase().includes(q) ||
@@ -157,6 +169,39 @@ export function PelangganHomeScreen() {
           />
         </View>
 
+        {/* Ringkasan Tagihan Tunai Belum Bayar */}
+        {stats.unpaidCount > 0 ? (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() =>
+              setFilterStatus((prev) =>
+                prev === 'belum_bayar' ? 'semua' : 'belum_bayar'
+              )
+            }
+            style={styles.unpaidCard}
+          >
+            <View style={styles.unpaidIconWrap}>
+              <Ionicons name="cash-outline" size={20} color={colors.warning} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.unpaidEyebrow}>
+                TAGIHAN TUNAI • {stats.unpaidCount} PESANAN
+              </Text>
+              <Text style={styles.unpaidTotal}>
+                {formatRupiah(stats.unpaidTotal)}
+              </Text>
+              <Text style={styles.unpaidSub}>
+                Siapkan uang tunai (Cash Only) saat serah/ambil cucian.
+              </Text>
+            </View>
+            <View style={styles.unpaidAction}>
+              <Text style={styles.unpaidActionText}>
+                {filterStatus === 'belum_bayar' ? 'Semua' : 'Lihat'}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ) : null}
+
         {/* Search */}
         <View style={styles.searchBox}>
           <Ionicons name="search-outline" size={17} color={colors.textMuted} />
@@ -180,7 +225,11 @@ export function PelangganHomeScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.chipsRow}
         >
-          {[{ value: 'semua' as const, label: 'Semua' }, ...DAFTAR_STATUS_CUCIAN].map(
+          {[
+            { value: 'semua' as const, label: 'Semua' },
+            { value: 'belum_bayar' as const, label: 'Belum Bayar' },
+            ...DAFTAR_STATUS_CUCIAN,
+          ].map(
             (item) => {
               const active = filterStatus === item.value;
               return (
@@ -254,6 +303,16 @@ export function PelangganHomeScreen() {
 
                 <View style={styles.statusRow}>
                   <StatusCucianBadge status={order.statusCucian} />
+                  <View style={styles.cashPill}>
+                    <Ionicons
+                      name="cash-outline"
+                      size={11}
+                      color={colors.textSecondary}
+                    />
+                    <Text style={styles.cashPillText}>
+                      {labelWaktuBayar(order.waktuBayar)}
+                    </Text>
+                  </View>
                 </View>
 
                 <OrderStepper status={order.statusCucian} />
@@ -323,56 +382,117 @@ export function PelangganHomeScreen() {
             </View>
 
             {selectedOrder ? (
-              <View style={styles.receiptRows}>
-                <ReceiptRow label="Layanan" value={selectedOrder.layanan.nama} />
-                <ReceiptRow
-                  label="Jumlah"
-                  value={`${selectedOrder.jumlah} ${selectedOrder.layanan.satuan}`}
-                />
-                <ReceiptRow
-                  label="Metode"
-                  value={labelMetodeLayanan(selectedOrder.metodeLayanan)}
-                />
-                <ReceiptRow
-                  label="Tanggal Masuk"
-                  value={formatTanggal(selectedOrder.tanggalMasuk)}
-                />
-                <ReceiptRow
-                  label="Status Cucian"
-                  value={
-                    DAFTAR_STATUS_CUCIAN.find(
-                      (s) => s.value === selectedOrder.statusCucian
-                    )?.label || selectedOrder.statusCucian
-                  }
-                />
-                <ReceiptRow
-                  label="Status Bayar"
-                  value={
-                    selectedOrder.statusBayar === 'lunas' ? 'Lunas' : 'Belum Bayar'
-                  }
-                />
-                {selectedOrder.biayaAntar ? (
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                style={{ maxHeight: 420 }}
+              >
+                <View style={styles.receiptRows}>
+                  <ReceiptRow label="Layanan" value={selectedOrder.layanan.nama} />
                   <ReceiptRow
-                    label="Ongkos Antar-Jemput"
-                    value={formatRupiah(selectedOrder.biayaAntar)}
+                    label="Jumlah"
+                    value={`${selectedOrder.jumlah} ${selectedOrder.layanan.satuan}`}
                   />
-                ) : null}
-                {selectedOrder.alamatAntar ? (
-                  <ReceiptRow label="Alamat" value={selectedOrder.alamatAntar} />
-                ) : null}
-                {selectedOrder.jadwalJemput ? (
-                  <ReceiptRow label="Jadwal" value={selectedOrder.jadwalJemput} />
-                ) : null}
-                {selectedOrder.catatan ? (
-                  <ReceiptRow label="Catatan" value={selectedOrder.catatan} />
-                ) : null}
-                <View style={styles.receiptTotalRow}>
-                  <Text style={styles.receiptTotalLabel}>Total Pembayaran</Text>
-                  <Text style={styles.receiptTotalVal}>
-                    {formatRupiah(selectedOrder.totalHarga)}
-                  </Text>
+                  <ReceiptRow
+                    label="Metode"
+                    value={labelMetodeLayanan(selectedOrder.metodeLayanan)}
+                  />
+                  <ReceiptRow
+                    label="Tanggal Masuk"
+                    value={formatTanggal(selectedOrder.tanggalMasuk)}
+                  />
+                  <ReceiptRow
+                    label="Status Cucian"
+                    value={
+                      DAFTAR_STATUS_CUCIAN.find(
+                        (s) => s.value === selectedOrder.statusCucian
+                      )?.label || selectedOrder.statusCucian
+                    }
+                  />
+                  <ReceiptRow
+                    label="Status Bayar"
+                    value={
+                      selectedOrder.statusBayar === 'lunas' ? 'Lunas' : 'Belum Bayar'
+                    }
+                  />
+                  <ReceiptRow
+                    label="Pembayaran"
+                    value={`Cash Only • ${labelWaktuBayar(
+                      selectedOrder.waktuBayar
+                    )}`}
+                  />
+                  {selectedOrder.biayaAntar ? (
+                    <ReceiptRow
+                      label="Ongkos Antar-Jemput"
+                      value={formatRupiah(selectedOrder.biayaAntar)}
+                    />
+                  ) : null}
+                  {selectedOrder.alamatAntar ? (
+                    <ReceiptRow label="Alamat" value={selectedOrder.alamatAntar} />
+                  ) : null}
+                  {selectedOrder.jadwalJemput ? (
+                    <ReceiptRow label="Jadwal" value={selectedOrder.jadwalJemput} />
+                  ) : null}
+                  {selectedOrder.catatan ? (
+                    <ReceiptRow label="Catatan" value={selectedOrder.catatan} />
+                  ) : null}
+                  <View style={styles.receiptTotalRow}>
+                    <Text style={styles.receiptTotalLabel}>Total Pembayaran</Text>
+                    <Text style={styles.receiptTotalVal}>
+                      {formatRupiah(selectedOrder.totalHarga)}
+                    </Text>
+                  </View>
                 </View>
-              </View>
+
+                <View
+                  style={[
+                    styles.cashInfoBox,
+                    selectedOrder.statusBayar === 'lunas'
+                      ? styles.cashInfoBoxPaid
+                      : styles.cashInfoBoxUnpaid,
+                  ]}
+                >
+                  <Ionicons
+                    name={
+                      selectedOrder.statusBayar === 'lunas'
+                        ? 'checkmark-circle-outline'
+                        : 'cash-outline'
+                    }
+                    size={18}
+                    color={
+                      selectedOrder.statusBayar === 'lunas'
+                        ? colors.success
+                        : colors.warning
+                    }
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[
+                        styles.cashInfoTitle,
+                        {
+                          color:
+                            selectedOrder.statusBayar === 'lunas'
+                              ? colors.success
+                              : colors.warning,
+                        },
+                      ]}
+                    >
+                      {selectedOrder.statusBayar === 'lunas'
+                        ? 'Pembayaran Tunai Lunas'
+                        : 'Instruksi Pembayaran Tunai (Cash Only)'}
+                    </Text>
+                    <Text style={styles.cashInfoText}>
+                      {selectedOrder.statusBayar === 'lunas'
+                        ? 'Pembayaran tunai telah diterima dan dikonfirmasi oleh staf Laundry Ceria. Terima kasih!'
+                        : `Siapkan uang pas ${formatRupiah(
+                            selectedOrder.totalHarga
+                          )}. ${instruksiBayarTunai(
+                            selectedOrder.waktuBayar,
+                            selectedOrder.metodeLayanan
+                          )} Status berubah menjadi Lunas setelah dikonfirmasi staf.`}
+                    </Text>
+                  </View>
+                </View>
+              </ScrollView>
             ) : null}
 
             <AppButton
@@ -621,6 +741,78 @@ const styles = StyleSheet.create({
   },
   statusRow: {
     marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  cashPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  cashPillText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: colors.textSecondary,
+  },
+  unpaidCard: {
+    marginHorizontal: 16,
+    marginTop: 12,
+    backgroundColor: colors.warningBg,
+    borderWidth: 1,
+    borderColor: '#f0d8b3',
+    borderRadius: radius.lg,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    ...shadow.card,
+  },
+  unpaidIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unpaidEyebrow: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+    color: colors.warning,
+  },
+  unpaidTotal: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: colors.textHeading,
+    marginTop: 1,
+  },
+  unpaidSub: {
+    fontSize: 11,
+    color: colors.textSecondary,
+    marginTop: 2,
+    lineHeight: 15,
+  },
+  unpaidAction: {
+    backgroundColor: colors.white,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: '#f0d8b3',
+  },
+  unpaidActionText: {
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: colors.warning,
   },
   logisticsBox: {
     marginTop: 10,
@@ -731,5 +923,32 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
     color: colors.primary,
+  },
+  cashInfoBox: {
+    marginTop: 12,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  cashInfoBoxUnpaid: {
+    backgroundColor: colors.warningBg,
+    borderColor: '#f0d8b3',
+  },
+  cashInfoBoxPaid: {
+    backgroundColor: colors.successBg,
+    borderColor: colors.primaryBorder,
+  },
+  cashInfoTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  cashInfoText: {
+    fontSize: 11.5,
+    color: colors.textSecondary,
+    marginTop: 3,
+    lineHeight: 16,
   },
 });
