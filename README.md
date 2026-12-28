@@ -43,7 +43,7 @@ Untuk pengujian di HP fisik (Expo Go), pastikan HP dan komputer berada di jaring
 - **Username**: `admin`
 - **Password**: `admin123`
 
-**Username**: `pelanggan`
+- **Username**: `pelanggan`
 - **Password**: `pelanggan123`
 
 
