@@ -311,3 +311,11 @@ Penjelasan singkat:
 ## Lisensi
 
 Project ini dibuat untuk keperluan pembelajaran dan dapat dikembangkan lebih lanjut sesuai kebutuhan.
+
+## Akun Default Server
+
+- **Username**: `admin`
+- **Password**: `admin123`
+
+**Username**: `pelanggan`
+- **Password**: `pelanggan123`
