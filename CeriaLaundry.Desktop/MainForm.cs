@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -27,15 +28,38 @@ public partial class MainForm : Form
     // Daftar pelanggan terakhir dari server (untuk fitur pencarian instan di tabel)
     private List<Pelanggan> _allPelanggan = new();
 
+    // State menu Pesanan
+    private int _selectedPesananId = 0;
+    private List<Pesanan> _allPesanan = new();
+    private List<Pelanggan> _pesananCustomers = new();
+    private List<Layanan> _pesananServices = new();
+
     // Menyimpan sesi login staf/owner (JWT Bearer token)
     private string? _token = null;
     private Staf? _currentUser = null;
+
+    // Pembungkus tampilan item ComboBox untuk form Buat Pesanan
+    private sealed record PelangganOption(Pelanggan Data)
+    {
+        public override string ToString() => $"{Data.Nama} ({Data.Telepon})";
+    }
+
+    private sealed record LayananOption(Layanan Data)
+    {
+        public override string ToString()
+        {
+            string perText = Data.PerJumlah > 1 ? $"{Data.PerJumlah} {Data.Satuan}" : Data.Satuan;
+            return $"{Data.Nama} — Rp {Data.Harga:N0}/{perText}";
+        }
+    }
 
     public MainForm()
     {
         InitializeComponent();
         ConfigureLayananGrid();
         ConfigurePelangganGrid();
+        ConfigurePesananGrid();
+        InitPesananDropdowns();
         HighlightActiveMenu(btnMenuLayanan);
     }
 
@@ -136,6 +160,95 @@ public partial class MainForm : Form
         });
     }
 
+    // Menyiapkan kolom DataGridView pesanan
+    private void ConfigurePesananGrid()
+    {
+        dgvPesanan.AutoGenerateColumns = false;
+        dgvPesanan.Columns.Clear();
+
+        dgvPesanan.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(240, 246, 242);
+        dgvPesanan.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(48, 70, 58);
+        dgvPesanan.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        dgvPesanan.DefaultCellStyle.SelectionBackColor = Color.FromArgb(234, 247, 240);
+        dgvPesanan.DefaultCellStyle.SelectionForeColor = Color.FromArgb(19, 132, 87);
+        dgvPesanan.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 252, 251);
+
+        dgvPesanan.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = "colPesNota",
+            DataPropertyName = nameof(Pesanan.Nota),
+            HeaderText = "Nota",
+            FillWeight = 58
+        });
+        dgvPesanan.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = "colPesPelanggan",
+            DataPropertyName = nameof(Pesanan.PelangganNama),
+            HeaderText = "Pelanggan",
+            FillWeight = 90
+        });
+        dgvPesanan.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = "colPesLayanan",
+            DataPropertyName = nameof(Pesanan.LayananNama),
+            HeaderText = "Layanan",
+            FillWeight = 85
+        });
+        dgvPesanan.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = "colPesJumlah",
+            DataPropertyName = nameof(Pesanan.JumlahDisplay),
+            HeaderText = "Jumlah",
+            FillWeight = 48
+        });
+        dgvPesanan.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = "colPesTotal",
+            DataPropertyName = nameof(Pesanan.TotalHarga),
+            HeaderText = "Total (Rp)",
+            FillWeight = 62,
+            DefaultCellStyle = new DataGridViewCellStyle { Format = "N0" }
+        });
+        dgvPesanan.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = "colPesBayar",
+            DataPropertyName = nameof(Pesanan.StatusBayarDisplay),
+            HeaderText = "Bayar",
+            FillWeight = 66
+        });
+        dgvPesanan.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = "colPesStatus",
+            DataPropertyName = nameof(Pesanan.StatusCucianDisplay),
+            HeaderText = "Status",
+            FillWeight = 78
+        });
+    }
+
+    private void InitPesananDropdowns()
+    {
+        cmbFilterStatusPesanan.Items.Clear();
+        cmbFilterStatusPesanan.Items.Add(new StatusOption { Value = "semua", Label = "Semua Status" });
+        foreach (var opt in PesananHelper.DaftarStatusCucian)
+            cmbFilterStatusPesanan.Items.Add(opt);
+        cmbFilterStatusPesanan.SelectedIndex = 0;
+
+        cmbPesStatusCucian.Items.Clear();
+        foreach (var opt in PesananHelper.DaftarStatusCucian)
+            cmbPesStatusCucian.Items.Add(opt);
+        cmbPesStatusCucian.SelectedIndex = 0;
+
+        cmbPesStatusBayar.Items.Clear();
+        foreach (var opt in PesananHelper.DaftarStatusBayar)
+            cmbPesStatusBayar.Items.Add(opt);
+        cmbPesStatusBayar.SelectedIndex = 0;
+
+        cmbPesBayar.Items.Clear();
+        foreach (var opt in PesananHelper.DaftarStatusBayar)
+            cmbPesBayar.Items.Add(opt);
+        cmbPesBayar.SelectedIndex = 0;
+    }
+
     private async void MainForm_Load(object sender, EventArgs e)
     {
         if (cmbSatuan.Items.Count > 0)
@@ -168,6 +281,18 @@ public partial class MainForm : Form
                 lblPelangganCount.Text = "Perlu login";
             }
         }
+        else if (clicked == btnMenuPesanan)
+        {
+            ShowPesananPanel();
+            if (IsStaffLoggedIn())
+            {
+                await LoadPesananBundleAsync();
+            }
+            else
+            {
+                lblPesananCount.Text = "Perlu login";
+            }
+        }
         else
         {
             lblPageTitle.Text = clicked.Text;
@@ -175,9 +300,10 @@ public partial class MainForm : Form
             lblPlaceholderTitle.Text = $"Menu {clicked.Text}";
             lblPlaceholderDesc.Text =
                 $"Menu {clicked.Text} sudah disiapkan di samping dan akan kita kerjakan " +
-                "pada tahap berikutnya setelah menu Layanan dan Pelanggan selesai Anda coba.";
+                "pada tahap berikutnya setelah menu Layanan, Pelanggan, dan Pesanan selesai Anda coba.";
             pnlLayanan.Visible = false;
             pnlPelanggan.Visible = false;
+            pnlPesanan.Visible = false;
             pnlPlaceholder.Visible = true;
         }
     }
@@ -194,6 +320,7 @@ public partial class MainForm : Form
         lblPageSubtitle.Text = "Kelola daftar layanan, harga, satuan, dan estimasi hari dari server REST API.";
         pnlPlaceholder.Visible = false;
         pnlPelanggan.Visible = false;
+        pnlPesanan.Visible = false;
         pnlLayanan.Visible = true;
     }
 
@@ -203,7 +330,18 @@ public partial class MainForm : Form
         lblPageSubtitle.Text = "Kelola informasi pelanggan Laundry Ceria langsung dari server REST API.";
         pnlPlaceholder.Visible = false;
         pnlLayanan.Visible = false;
+        pnlPesanan.Visible = false;
         pnlPelanggan.Visible = true;
+    }
+
+    private void ShowPesananPanel()
+    {
+        lblPageTitle.Text = "Pesanan Laundry";
+        lblPageSubtitle.Text = "Buat, cari, filter, ubah status, dan kelola seluruh pesanan pelanggan.";
+        pnlPlaceholder.Visible = false;
+        pnlLayanan.Visible = false;
+        pnlPelanggan.Visible = false;
+        pnlPesanan.Visible = true;
     }
 
     private void HighlightActiveMenu(Button activeButton)
@@ -268,6 +406,10 @@ public partial class MainForm : Form
                     {
                         await LoadPelangganAsync();
                     }
+                    else if (pnlPesanan.Visible)
+                    {
+                        await LoadPesananBundleAsync();
+                    }
 
                     MessageBox.Show(
                         $"Login berhasil! Selamat datang, {_currentUser?.Nama}.",
@@ -308,6 +450,17 @@ public partial class MainForm : Form
         dgvPelanggan.DataSource = null;
         ResetPelangganForm();
         lblPelangganCount.Text = "Perlu login";
+
+        _allPesanan.Clear();
+        _pesananCustomers.Clear();
+        _pesananServices.Clear();
+        dgvPesanan.DataSource = null;
+        cmbPesPelanggan.Items.Clear();
+        cmbPesLayanan.Items.Clear();
+        ResetPesananSelection();
+        ResetPesananForm();
+        lblPesananCount.Text = "Perlu login";
+
         UpdateAuthUI();
     }
 
@@ -334,12 +487,16 @@ public partial class MainForm : Form
             lblPelFormHint.Text =
                 $"Login sebagai {_currentUser.Nama} ({_currentUser.Role}). " +
                 "Anda bisa menambah, mengubah, dan menghapus pelanggan (yang belum punya pesanan).";
+            lblPesFormHint.Text =
+                $"Login sebagai {_currentUser.Nama} ({_currentUser.Role}). " +
+                "Anda bisa membuat pesanan baru, memperbarui status, dan menghapus pesanan.";
         }
         else
         {
             lblAuthTitle.Text = "LOGIN STAF / OWNER";
             lblFormHint.Text = "Untuk tambah/ubah/hapus layanan, login dulu sebagai Owner di panel kiri bawah.";
             lblPelFormHint.Text = "Silakan login dulu sebagai Staf atau Owner di panel kiri bawah untuk melihat dan mengelola data pelanggan.";
+            lblPesFormHint.Text = "Silakan login dulu sebagai Staf atau Owner di panel kiri bawah untuk mengelola dan membuat pesanan.";
         }
     }
 
@@ -948,6 +1105,525 @@ public partial class MainForm : Form
             alamat
         };
         return true;
+    }
+
+    // ==================== MENU PESANAN: READ ALL (GET /api/pesanan, /pelanggan, /layanan) ====================
+
+    private async void btnRefreshPesanan_Click(object? sender, EventArgs e)
+    {
+        if (!EnsureStaffLoggedIn()) return;
+        await LoadPesananBundleAsync();
+    }
+
+    private async Task LoadPesananBundleAsync()
+    {
+        try
+        {
+            btnRefreshPesanan.Enabled = false;
+            btnRefreshPesanan.Text = "Memuat...";
+
+            var pesananTask = _httpClient.GetFromJsonAsync<ApiResponse<List<Pesanan>>>("pesanan", _jsonOptions);
+            var pelangganTask = _httpClient.GetFromJsonAsync<ApiResponse<List<Pelanggan>>>("pelanggan", _jsonOptions);
+            var layananTask = _httpClient.GetFromJsonAsync<ApiResponse<List<Layanan>>>("layanan", _jsonOptions);
+
+            await Task.WhenAll(pesananTask, pelangganTask, layananTask);
+
+            _allPesanan = pesananTask.Result?.Data ?? new List<Pesanan>();
+            _pesananCustomers = pelangganTask.Result?.Data ?? new List<Pelanggan>();
+            _pesananServices = layananTask.Result?.Data ?? new List<Layanan>();
+
+            PopulatePesananFormDropdowns();
+            ApplyPesananFilter();
+            UpdatePesananEstimasi();
+
+            if (_selectedPesananId != 0)
+            {
+                var existing = _allPesanan.FirstOrDefault(p => p.Id == _selectedPesananId);
+                if (existing != null)
+                    ShowPesananDetail(existing);
+                else
+                    ResetPesananSelection();
+            }
+
+            lblServerStatus.Text = "API Terhubung (localhost:3000)";
+            lblServerStatus.BackColor = Color.FromArgb(233, 247, 239);
+            lblServerStatus.ForeColor = Color.FromArgb(22, 132, 91);
+        }
+        catch (HttpRequestException ex)
+        {
+            lblServerStatus.Text = "API Belum Terhubung";
+            lblServerStatus.BackColor = Color.FromArgb(255, 240, 239);
+            lblServerStatus.ForeColor = Color.FromArgb(201, 74, 74);
+
+            MessageBox.Show(
+                $"Gagal memuat data pesanan dari server.\nPastikan server Express (base_server) berjalan.\n\nDetail: {ex.Message}",
+                "Koneksi Gagal",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error
+            );
+        }
+        finally
+        {
+            btnRefreshPesanan.Enabled = true;
+            btnRefreshPesanan.Text = "Refresh Data";
+        }
+    }
+
+    private void PopulatePesananFormDropdowns()
+    {
+        int prevPelId = (cmbPesPelanggan.SelectedItem as PelangganOption)?.Data.Id ?? 0;
+        int prevLayId = (cmbPesLayanan.SelectedItem as LayananOption)?.Data.Id ?? 0;
+
+        cmbPesPelanggan.Items.Clear();
+        int pelIdx = 0;
+        for (int i = 0; i < _pesananCustomers.Count; i++)
+        {
+            var p = _pesananCustomers[i];
+            cmbPesPelanggan.Items.Add(new PelangganOption(p));
+            if (p.Id == prevPelId) pelIdx = i;
+        }
+        if (cmbPesPelanggan.Items.Count > 0)
+            cmbPesPelanggan.SelectedIndex = pelIdx;
+
+        cmbPesLayanan.Items.Clear();
+        int layIdx = 0;
+        for (int i = 0; i < _pesananServices.Count; i++)
+        {
+            var s = _pesananServices[i];
+            cmbPesLayanan.Items.Add(new LayananOption(s));
+            if (s.Id == prevLayId) layIdx = i;
+        }
+        if (cmbPesLayanan.Items.Count > 0)
+            cmbPesLayanan.SelectedIndex = layIdx;
+    }
+
+    private void txtCariPesanan_TextChanged(object? sender, EventArgs e)
+    {
+        ApplyPesananFilter();
+    }
+
+    private void cmbFilterStatusPesanan_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        ApplyPesananFilter();
+    }
+
+    private void ApplyPesananFilter()
+    {
+        var query = txtCariPesanan.Text.Trim();
+        var statusFilter = (cmbFilterStatusPesanan.SelectedItem as StatusOption)?.Value ?? "semua";
+
+        var filtered = _allPesanan.Where(p =>
+        {
+            bool matchStatus = statusFilter == "semua" || p.StatusCucian == statusFilter;
+            if (!matchStatus) return false;
+            if (string.IsNullOrEmpty(query)) return true;
+            return $"{p.Nota} {p.PelangganNama} {p.LayananNama} {p.Pelanggan?.Telepon}"
+                .Contains(query, StringComparison.OrdinalIgnoreCase);
+        }).ToList();
+
+        dgvPesanan.DataSource = null;
+        dgvPesanan.DataSource = filtered;
+
+        lblPesananCount.Text = IsStaffLoggedIn()
+            ? $"{filtered.Count} pesanan"
+            : "Perlu login";
+
+        // Pertahankan sorotan baris bila pesanan terpilih masih tampil
+        if (_selectedPesananId != 0)
+        {
+            for (int i = 0; i < dgvPesanan.Rows.Count; i++)
+            {
+                if (dgvPesanan.Rows[i].DataBoundItem is Pesanan item && item.Id == _selectedPesananId)
+                {
+                    dgvPesanan.ClearSelection();
+                    dgvPesanan.Rows[i].Selected = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    private void dgvPesanan_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    {
+        if (e.RowIndex < 0) return;
+        if (dgvPesanan.Rows[e.RowIndex].DataBoundItem is not Pesanan p) return;
+
+        var colName = dgvPesanan.Columns[e.ColumnIndex].Name;
+        if (colName == "colPesBayar")
+        {
+            e.CellStyle!.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            e.CellStyle.ForeColor = p.StatusBayar == "lunas"
+                ? Color.FromArgb(22, 132, 91)
+                : Color.FromArgb(201, 74, 74);
+        }
+        else if (colName == "colPesStatus")
+        {
+            e.CellStyle!.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            e.CellStyle.ForeColor = p.StatusCucian switch
+            {
+                "selesai" => Color.FromArgb(22, 132, 91),
+                "siap_diambil" => Color.FromArgb(13, 148, 136),
+                "disetrika" => Color.FromArgb(180, 118, 16),
+                "dicuci" => Color.FromArgb(37, 99, 235),
+                _ => Color.FromArgb(92, 108, 99)
+            };
+        }
+        else if (colName == "colPesNota")
+        {
+            e.CellStyle!.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            e.CellStyle.ForeColor = Color.FromArgb(22, 132, 91);
+        }
+    }
+
+    // ==================== MENU PESANAN: DETAIL & UPDATE STATUS (PATCH /api/pesanan/:id/status) ====================
+
+    private void dgvPesanan_CellClick(object? sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0) return;
+        if (dgvPesanan.Rows[e.RowIndex].DataBoundItem is Pesanan order)
+        {
+            ShowPesananDetail(order);
+        }
+    }
+
+    private void ShowPesananDetail(Pesanan order)
+    {
+        _selectedPesananId = order.Id;
+
+        string tgl = PesananHelper.FormatTanggal(order.TanggalMasuk);
+        string metode = PesananHelper.LabelMetodeLayanan(order.MetodeLayanan);
+        string telp = !string.IsNullOrWhiteSpace(order.Pelanggan?.Telepon)
+            ? $" ({order.Pelanggan.Telepon})"
+            : string.Empty;
+
+        lblPesDetailNota.Text = $"Nota: {order.Nota}  |  Masuk: {tgl}";
+        lblPesDetailPelanggan.Text = $"Pelanggan: {order.PelangganNama}{telp}";
+        lblPesDetailLayanan.Text = $"Layanan: {order.LayananNama} ({order.JumlahDisplay})";
+        lblPesDetailMetode.Text = $"Metode: {metode}  |  Kasir: {order.Staf?.Nama ?? "-"}";
+
+        var extras = new List<string>();
+        if (!string.IsNullOrWhiteSpace(order.AlamatAntar))
+            extras.Add($"Alamat: {order.AlamatAntar}");
+        if (!string.IsNullOrWhiteSpace(order.JadwalJemput))
+            extras.Add($"Jadwal: {order.JadwalJemput}");
+        if (order.BiayaAntar > 0)
+            extras.Add($"Ongkir: Rp {order.BiayaAntar:N0}");
+        if (!string.IsNullOrWhiteSpace(order.Catatan))
+            extras.Add($"Catatan: {order.Catatan}");
+
+        lblPesDetailExtra.Text = extras.Count > 0
+            ? string.Join(" | ", extras)
+            : "Info tambahan: Tidak ada catatan/alamat antar.";
+
+        lblPesDetailTotal.Text = $"Total Tagihan: Rp {order.TotalHarga:N0}";
+
+        SelectStatusOption(cmbPesStatusCucian, order.StatusCucian);
+        SelectStatusOption(cmbPesStatusBayar, order.StatusBayar);
+    }
+
+    private static void SelectStatusOption(ComboBox cmb, string value)
+    {
+        for (int i = 0; i < cmb.Items.Count; i++)
+        {
+            if (cmb.Items[i] is StatusOption opt && opt.Value == value)
+            {
+                cmb.SelectedIndex = i;
+                return;
+            }
+        }
+    }
+
+    private async void btnPesUpdateStatus_Click(object? sender, EventArgs e)
+    {
+        if (!EnsureStaffLoggedIn()) return;
+
+        if (_selectedPesananId == 0)
+        {
+            MessageBox.Show(
+                "Pilih salah satu pesanan pada tabel di sebelah kiri terlebih dahulu.",
+                "Pilih Pesanan",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information
+            );
+            return;
+        }
+
+        var statusCucian = (cmbPesStatusCucian.SelectedItem as StatusOption)?.Value;
+        var statusBayar = (cmbPesStatusBayar.SelectedItem as StatusOption)?.Value;
+        if (string.IsNullOrEmpty(statusCucian) || string.IsNullOrEmpty(statusBayar)) return;
+
+        try
+        {
+            btnPesUpdateStatus.Enabled = false;
+            var payload = new { statusCucian, statusBayar };
+            var response = await _httpClient.PatchAsJsonAsync(
+                $"pesanan/{_selectedPesananId}/status",
+                payload,
+                _jsonOptions
+            );
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<ApiResponse<Pesanan>>(_jsonOptions);
+                var updated = result?.Data;
+                if (updated != null)
+                {
+                    int idx = _allPesanan.FindIndex(p => p.Id == updated.Id);
+                    if (idx >= 0) _allPesanan[idx] = updated;
+                    ApplyPesananFilter();
+                    ShowPesananDetail(updated);
+                }
+
+                MessageBox.Show(
+                    result?.Message ?? "Status pesanan berhasil diperbarui.",
+                    "Berhasil",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            else if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                MessageBox.Show("Pesanan tidak ditemukan di server (404).", "Tidak Ditemukan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            else
+            {
+                var message = await ReadErrorMessageAsync(response);
+                MessageBox.Show(message, $"Gagal Memperbarui ({(int)response.StatusCode})", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Terjadi kesalahan: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            btnPesUpdateStatus.Enabled = true;
+        }
+    }
+
+    // ==================== MENU PESANAN: DELETE (DELETE /api/pesanan/:id) ====================
+
+    private async void btnPesDelete_Click(object? sender, EventArgs e)
+    {
+        if (!EnsureStaffLoggedIn()) return;
+
+        if (_selectedPesananId == 0)
+        {
+            MessageBox.Show(
+                "Pilih pesanan yang ingin dihapus dari tabel di sebelah kiri.",
+                "Pilih Pesanan",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information
+            );
+            return;
+        }
+
+        var current = _allPesanan.FirstOrDefault(p => p.Id == _selectedPesananId);
+        var notaLabel = current?.Nota ?? $"#{_selectedPesananId}";
+
+        var confirm = MessageBox.Show(
+            $"Apakah Anda yakin ingin menghapus pesanan {notaLabel} secara permanen?",
+            "Konfirmasi Hapus",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question
+        );
+        if (confirm != DialogResult.Yes) return;
+
+        try
+        {
+            btnPesDelete.Enabled = false;
+            var response = await _httpClient.DeleteAsync($"pesanan/{_selectedPesananId}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<ApiResponse<object>>(_jsonOptions);
+                _allPesanan.RemoveAll(p => p.Id == _selectedPesananId);
+                ResetPesananSelection();
+                ApplyPesananFilter();
+                MessageBox.Show(
+                    result?.Message ?? "Pesanan berhasil dihapus.",
+                    "Terhapus",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            else
+            {
+                var message = await ReadErrorMessageAsync(response);
+                MessageBox.Show(message, $"Gagal Menghapus ({(int)response.StatusCode})", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Terjadi kesalahan: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            btnPesDelete.Enabled = true;
+        }
+    }
+
+    // ==================== MENU PESANAN: CREATE (POST /api/pesanan) ====================
+
+    private void cmbPesLayanan_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        UpdatePesananEstimasi();
+    }
+
+    private void txtPesJumlah_TextChanged(object? sender, EventArgs e)
+    {
+        UpdatePesananEstimasi();
+    }
+
+    private void UpdatePesananEstimasi()
+    {
+        var layanan = (cmbPesLayanan.SelectedItem as LayananOption)?.Data;
+        lblPesJumlah.Text = layanan != null ? $"Jumlah ({layanan.Satuan})" : "Jumlah";
+
+        if (layanan == null || !TryParseJumlah(txtPesJumlah.Text, out double qty) || qty <= 0)
+        {
+            lblPesEstimasiVal.Text = "Rp 0";
+            return;
+        }
+
+        int per = layanan.PerJumlah > 0 ? layanan.PerJumlah : 1;
+        int estimasi = (int)Math.Round((layanan.Harga * qty) / per);
+        lblPesEstimasiVal.Text = $"Rp {estimasi:N0}";
+    }
+
+    private static bool TryParseJumlah(string raw, out double jumlah)
+    {
+        var normalized = raw.Trim().Replace(',', '.');
+        return double.TryParse(
+            normalized,
+            NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture,
+            out jumlah
+        );
+    }
+
+    private async void btnPesCreate_Click(object? sender, EventArgs e)
+    {
+        if (!EnsureStaffLoggedIn()) return;
+
+        var pel = (cmbPesPelanggan.SelectedItem as PelangganOption)?.Data;
+        var layanan = (cmbPesLayanan.SelectedItem as LayananOption)?.Data;
+        if (pel == null || layanan == null)
+        {
+            MessageBox.Show(
+                "Pastikan minimal ada 1 pelanggan dan 1 jenis layanan sebelum membuat pesanan.",
+                "Data Belum Lengkap",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning
+            );
+            return;
+        }
+
+        if (!TryParseJumlah(txtPesJumlah.Text, out double jumlah) || jumlah <= 0)
+        {
+            MessageBox.Show(
+                "Masukkan berat/jumlah cucian lebih dari 0.",
+                "Validasi Input",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning
+            );
+            txtPesJumlah.Focus();
+            return;
+        }
+
+        if (layanan.Satuan == "pcs" && Math.Abs(jumlah % 1) > 1e-9)
+        {
+            MessageBox.Show(
+                "Untuk layanan satuan pcs, jumlah harus berupa bilangan bulat.",
+                "Validasi Input",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning
+            );
+            txtPesJumlah.Focus();
+            return;
+        }
+
+        var statusBayar = (cmbPesBayar.SelectedItem as StatusOption)?.Value ?? "belum";
+
+        try
+        {
+            btnPesCreate.Enabled = false;
+            var payload = new
+            {
+                pelangganId = pel.Id,
+                layananId = layanan.Id,
+                jumlah,
+                statusCucian = "diterima",
+                statusBayar
+            };
+
+            var response = await _httpClient.PostAsJsonAsync("pesanan", payload, _jsonOptions);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<ApiResponse<Pesanan>>(_jsonOptions);
+                var created = result?.Data;
+                if (created != null)
+                {
+                    _allPesanan.Insert(0, created);
+                    ApplyPesananFilter();
+                    ShowPesananDetail(created);
+                }
+
+                ResetPesananForm();
+                MessageBox.Show(
+                    created != null
+                        ? $"Pesanan {created.Nota} berhasil disimpan ke database."
+                        : result?.Message ?? "Pesanan berhasil disimpan.",
+                    "Berhasil",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            else
+            {
+                var message = await ReadErrorMessageAsync(response);
+                MessageBox.Show(message, $"Gagal Membuat Pesanan ({(int)response.StatusCode})", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Terjadi kesalahan jaringan: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            btnPesCreate.Enabled = true;
+        }
+    }
+
+    private void btnPesReset_Click(object? sender, EventArgs e)
+    {
+        ResetPesananForm();
+    }
+
+    private void ResetPesananSelection()
+    {
+        _selectedPesananId = 0;
+
+        lblPesDetailNota.Text = "Nota: -  |  Tanggal: -";
+        lblPesDetailPelanggan.Text = "Pelanggan: -";
+        lblPesDetailLayanan.Text = "Layanan: -";
+        lblPesDetailMetode.Text = "Metode: -  |  Kasir: -";
+        lblPesDetailExtra.Text = "Info tambahan: -";
+        lblPesDetailTotal.Text = "Total Tagihan: -";
+
+        if (cmbPesStatusCucian.Items.Count > 0) cmbPesStatusCucian.SelectedIndex = 0;
+        if (cmbPesStatusBayar.Items.Count > 0) cmbPesStatusBayar.SelectedIndex = 0;
+
+        dgvPesanan.ClearSelection();
+    }
+
+    private void ResetPesananForm()
+    {
+        if (cmbPesPelanggan.Items.Count > 0) cmbPesPelanggan.SelectedIndex = 0;
+        if (cmbPesLayanan.Items.Count > 0) cmbPesLayanan.SelectedIndex = 0;
+        txtPesJumlah.Text = "1";
+        if (cmbPesBayar.Items.Count > 0) cmbPesBayar.SelectedIndex = 0;
+        UpdatePesananEstimasi();
     }
 
     // ==================== HELPER ====================

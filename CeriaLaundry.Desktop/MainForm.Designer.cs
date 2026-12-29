@@ -114,6 +114,47 @@ partial class MainForm
     private Button btnPelClear = null!;
     private Label lblPelFormHint = null!;
 
+    // Panel menu Pesanan (Master-Detail + Buat Pesanan satu layar)
+    private Panel pnlPesanan = null!;
+    private Panel pnlPesananLeft = null!;
+    private Panel pnlPesananToolbar = null!;
+    private Button btnRefreshPesanan = null!;
+    private ComboBox cmbFilterStatusPesanan = null!;
+    private Label lblPesananCount = null!;
+    private TextBox txtCariPesanan = null!;
+    private DataGridView dgvPesanan = null!;
+    private Panel pnlPesananRight = null!;
+    private GroupBox grpPesananDetail = null!;
+    private Label lblPesDetailNota = null!;
+    private Label lblPesDetailPelanggan = null!;
+    private Label lblPesDetailLayanan = null!;
+    private Label lblPesDetailMetode = null!;
+    private Label lblPesDetailExtra = null!;
+    private Label lblPesDetailTotal = null!;
+    private Label lblPesStatusCucian = null!;
+    private ComboBox cmbPesStatusCucian = null!;
+    private Label lblPesStatusBayar = null!;
+    private ComboBox cmbPesStatusBayar = null!;
+    private Button btnPesUpdateStatus = null!;
+    private Button btnPesDelete = null!;
+    private Label lblPesDetailHint = null!;
+    private Panel pnlPesRightSpacer = null!;
+    private GroupBox grpPesananForm = null!;
+    private Label lblPesPelanggan = null!;
+    private ComboBox cmbPesPelanggan = null!;
+    private Label lblPesLayanan = null!;
+    private ComboBox cmbPesLayanan = null!;
+    private Label lblPesJumlah = null!;
+    private TextBox txtPesJumlah = null!;
+    private Label lblPesBayar = null!;
+    private ComboBox cmbPesBayar = null!;
+    private Panel pnlPesEstimasi = null!;
+    private Label lblPesEstimasiTitle = null!;
+    private Label lblPesEstimasiVal = null!;
+    private Button btnPesCreate = null!;
+    private Button btnPesReset = null!;
+    private Label lblPesFormHint = null!;
+
     protected override void Dispose(bool disposing)
     {
         if (disposing && components != null)
@@ -221,6 +262,45 @@ partial class MainForm
         btnPelDelete = new Button();
         btnPelClear = new Button();
         lblPelFormHint = new Label();
+        pnlPesanan = new Panel();
+        pnlPesananLeft = new Panel();
+        pnlPesananToolbar = new Panel();
+        btnRefreshPesanan = new Button();
+        cmbFilterStatusPesanan = new ComboBox();
+        lblPesananCount = new Label();
+        txtCariPesanan = new TextBox();
+        dgvPesanan = new DataGridView();
+        pnlPesananRight = new Panel();
+        grpPesananDetail = new GroupBox();
+        lblPesDetailNota = new Label();
+        lblPesDetailPelanggan = new Label();
+        lblPesDetailLayanan = new Label();
+        lblPesDetailMetode = new Label();
+        lblPesDetailExtra = new Label();
+        lblPesDetailTotal = new Label();
+        lblPesStatusCucian = new Label();
+        cmbPesStatusCucian = new ComboBox();
+        lblPesStatusBayar = new Label();
+        cmbPesStatusBayar = new ComboBox();
+        btnPesUpdateStatus = new Button();
+        btnPesDelete = new Button();
+        lblPesDetailHint = new Label();
+        pnlPesRightSpacer = new Panel();
+        grpPesananForm = new GroupBox();
+        lblPesPelanggan = new Label();
+        cmbPesPelanggan = new ComboBox();
+        lblPesLayanan = new Label();
+        cmbPesLayanan = new ComboBox();
+        lblPesJumlah = new Label();
+        txtPesJumlah = new TextBox();
+        lblPesBayar = new Label();
+        cmbPesBayar = new ComboBox();
+        pnlPesEstimasi = new Panel();
+        lblPesEstimasiTitle = new Label();
+        lblPesEstimasiVal = new Label();
+        btnPesCreate = new Button();
+        btnPesReset = new Button();
+        lblPesFormHint = new Label();
 
         pnlSidebar.SuspendLayout();
         pnlAuth.SuspendLayout();
@@ -243,6 +323,14 @@ partial class MainForm
         pnlPelangganRight.SuspendLayout();
         grpPelangganDetail.SuspendLayout();
         grpPelangganForm.SuspendLayout();
+        pnlPesanan.SuspendLayout();
+        pnlPesananLeft.SuspendLayout();
+        pnlPesananToolbar.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)dgvPesanan).BeginInit();
+        pnlPesananRight.SuspendLayout();
+        grpPesananDetail.SuspendLayout();
+        grpPesananForm.SuspendLayout();
+        pnlPesEstimasi.SuspendLayout();
         SuspendLayout();
 
         //
@@ -1161,10 +1249,392 @@ partial class MainForm
         pnlPelanggan.Visible = false;
 
         //
+        // pnlPesananToolbar
+        //
+        btnRefreshPesanan.BackColor = Color.FromArgb(22, 132, 91);
+        btnRefreshPesanan.Cursor = Cursors.Hand;
+        btnRefreshPesanan.FlatAppearance.BorderSize = 0;
+        btnRefreshPesanan.FlatStyle = FlatStyle.Flat;
+        btnRefreshPesanan.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        btnRefreshPesanan.ForeColor = Color.White;
+        btnRefreshPesanan.Location = new Point(0, 2);
+        btnRefreshPesanan.Name = "btnRefreshPesanan";
+        btnRefreshPesanan.Size = new Size(116, 30);
+        btnRefreshPesanan.Text = "Refresh Data";
+        btnRefreshPesanan.UseVisualStyleBackColor = false;
+        btnRefreshPesanan.Click += btnRefreshPesanan_Click;
+
+        cmbFilterStatusPesanan.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbFilterStatusPesanan.Font = new Font("Segoe UI", 9F);
+        cmbFilterStatusPesanan.Location = new Point(124, 6);
+        cmbFilterStatusPesanan.Name = "cmbFilterStatusPesanan";
+        cmbFilterStatusPesanan.Size = new Size(150, 23);
+        cmbFilterStatusPesanan.SelectedIndexChanged += cmbFilterStatusPesanan_SelectedIndexChanged;
+
+        lblPesananCount.AutoSize = true;
+        lblPesananCount.Font = new Font("Segoe UI", 9F);
+        lblPesananCount.ForeColor = Color.FromArgb(101, 116, 107);
+        lblPesananCount.Location = new Point(284, 9);
+        lblPesananCount.Name = "lblPesananCount";
+        lblPesananCount.Text = "0 pesanan";
+
+        txtCariPesanan.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        txtCariPesanan.Font = new Font("Segoe UI", 9F);
+        txtCariPesanan.Location = new Point(0, 40);
+        txtCariPesanan.Name = "txtCariPesanan";
+        txtCariPesanan.PlaceholderText = "Cari nomor nota, nama pelanggan, atau layanan...";
+        txtCariPesanan.Size = new Size(524, 23);
+        txtCariPesanan.TextChanged += txtCariPesanan_TextChanged;
+
+        pnlPesananToolbar.Controls.Add(txtCariPesanan);
+        pnlPesananToolbar.Controls.Add(lblPesananCount);
+        pnlPesananToolbar.Controls.Add(cmbFilterStatusPesanan);
+        pnlPesananToolbar.Controls.Add(btnRefreshPesanan);
+        pnlPesananToolbar.Dock = DockStyle.Top;
+        pnlPesananToolbar.Location = new Point(0, 0);
+        pnlPesananToolbar.Name = "pnlPesananToolbar";
+        pnlPesananToolbar.Size = new Size(524, 72);
+
+        //
+        // dgvPesanan
+        //
+        dgvPesanan.AllowUserToAddRows = false;
+        dgvPesanan.AllowUserToDeleteRows = false;
+        dgvPesanan.AllowUserToResizeRows = false;
+        dgvPesanan.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        dgvPesanan.BackgroundColor = Color.White;
+        dgvPesanan.BorderStyle = BorderStyle.FixedSingle;
+        dgvPesanan.ColumnHeadersHeight = 36;
+        dgvPesanan.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+        dgvPesanan.Dock = DockStyle.Fill;
+        dgvPesanan.EnableHeadersVisualStyles = false;
+        dgvPesanan.GridColor = Color.FromArgb(233, 239, 235);
+        dgvPesanan.Location = new Point(0, 72);
+        dgvPesanan.MultiSelect = false;
+        dgvPesanan.Name = "dgvPesanan";
+        dgvPesanan.ReadOnly = true;
+        dgvPesanan.RowHeadersVisible = false;
+        dgvPesanan.RowTemplate.Height = 32;
+        dgvPesanan.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        dgvPesanan.Size = new Size(524, 512);
+        dgvPesanan.CellClick += dgvPesanan_CellClick;
+        dgvPesanan.CellFormatting += dgvPesanan_CellFormatting;
+
+        //
+        // pnlPesananLeft
+        //
+        pnlPesananLeft.Controls.Add(dgvPesanan);
+        pnlPesananLeft.Controls.Add(pnlPesananToolbar);
+        pnlPesananLeft.Dock = DockStyle.Fill;
+        pnlPesananLeft.Location = new Point(0, 0);
+        pnlPesananLeft.Name = "pnlPesananLeft";
+        pnlPesananLeft.Size = new Size(524, 584);
+
+        //
+        // grpPesananDetail (Pratinjau Detail & Kelola Status - Kanan Atas)
+        //
+        grpPesananDetail.BackColor = Color.White;
+        grpPesananDetail.Controls.Add(lblPesDetailHint);
+        grpPesananDetail.Controls.Add(btnPesDelete);
+        grpPesananDetail.Controls.Add(btnPesUpdateStatus);
+        grpPesananDetail.Controls.Add(cmbPesStatusBayar);
+        grpPesananDetail.Controls.Add(lblPesStatusBayar);
+        grpPesananDetail.Controls.Add(cmbPesStatusCucian);
+        grpPesananDetail.Controls.Add(lblPesStatusCucian);
+        grpPesananDetail.Controls.Add(lblPesDetailTotal);
+        grpPesananDetail.Controls.Add(lblPesDetailExtra);
+        grpPesananDetail.Controls.Add(lblPesDetailMetode);
+        grpPesananDetail.Controls.Add(lblPesDetailLayanan);
+        grpPesananDetail.Controls.Add(lblPesDetailPelanggan);
+        grpPesananDetail.Controls.Add(lblPesDetailNota);
+        grpPesananDetail.Dock = DockStyle.Top;
+        grpPesananDetail.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        grpPesananDetail.ForeColor = Color.FromArgb(36, 57, 46);
+        grpPesananDetail.Location = new Point(14, 0);
+        grpPesananDetail.Name = "grpPesananDetail";
+        grpPesananDetail.Size = new Size(371, 270);
+        grpPesananDetail.Text = "Detail && Kelola Status Pesanan";
+
+        lblPesDetailNota.AutoSize = false;
+        lblPesDetailNota.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblPesDetailNota.ForeColor = Color.FromArgb(22, 132, 91);
+        lblPesDetailNota.Location = new Point(14, 21);
+        lblPesDetailNota.Name = "lblPesDetailNota";
+        lblPesDetailNota.Size = new Size(342, 19);
+        lblPesDetailNota.Text = "Nota: -  |  Tanggal: -";
+        lblPesDetailNota.UseMnemonic = false;
+
+        lblPesDetailPelanggan.AutoSize = false;
+        lblPesDetailPelanggan.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblPesDetailPelanggan.ForeColor = Color.FromArgb(36, 57, 46);
+        lblPesDetailPelanggan.Location = new Point(14, 41);
+        lblPesDetailPelanggan.Name = "lblPesDetailPelanggan";
+        lblPesDetailPelanggan.Size = new Size(342, 19);
+        lblPesDetailPelanggan.Text = "Pelanggan: -";
+        lblPesDetailPelanggan.UseMnemonic = false;
+
+        lblPesDetailLayanan.AutoSize = false;
+        lblPesDetailLayanan.Font = new Font("Segoe UI", 8.5F);
+        lblPesDetailLayanan.ForeColor = Color.FromArgb(80, 96, 87);
+        lblPesDetailLayanan.Location = new Point(14, 61);
+        lblPesDetailLayanan.Name = "lblPesDetailLayanan";
+        lblPesDetailLayanan.Size = new Size(342, 19);
+        lblPesDetailLayanan.Text = "Layanan: -";
+        lblPesDetailLayanan.UseMnemonic = false;
+
+        lblPesDetailMetode.AutoSize = false;
+        lblPesDetailMetode.Font = new Font("Segoe UI", 8.5F);
+        lblPesDetailMetode.ForeColor = Color.FromArgb(80, 96, 87);
+        lblPesDetailMetode.Location = new Point(14, 81);
+        lblPesDetailMetode.Name = "lblPesDetailMetode";
+        lblPesDetailMetode.Size = new Size(342, 19);
+        lblPesDetailMetode.Text = "Metode: -  |  Kasir: -";
+        lblPesDetailMetode.UseMnemonic = false;
+
+        lblPesDetailExtra.AutoSize = false;
+        lblPesDetailExtra.Font = new Font("Segoe UI", 8F);
+        lblPesDetailExtra.ForeColor = Color.FromArgb(101, 116, 107);
+        lblPesDetailExtra.Location = new Point(14, 101);
+        lblPesDetailExtra.Name = "lblPesDetailExtra";
+        lblPesDetailExtra.Size = new Size(342, 34);
+        lblPesDetailExtra.Text = "Info tambahan: -";
+        lblPesDetailExtra.UseMnemonic = false;
+
+        lblPesDetailTotal.AutoSize = false;
+        lblPesDetailTotal.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblPesDetailTotal.ForeColor = Color.FromArgb(22, 132, 91);
+        lblPesDetailTotal.Location = new Point(14, 137);
+        lblPesDetailTotal.Name = "lblPesDetailTotal";
+        lblPesDetailTotal.Size = new Size(342, 21);
+        lblPesDetailTotal.Text = "Total Tagihan: -";
+        lblPesDetailTotal.UseMnemonic = false;
+
+        lblPesStatusCucian.AutoSize = true;
+        lblPesStatusCucian.Font = new Font("Segoe UI", 8F);
+        lblPesStatusCucian.ForeColor = Color.FromArgb(89, 107, 96);
+        lblPesStatusCucian.Location = new Point(14, 162);
+        lblPesStatusCucian.Text = "Status Cucian";
+
+        cmbPesStatusCucian.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbPesStatusCucian.Font = new Font("Segoe UI", 9F);
+        cmbPesStatusCucian.Location = new Point(14, 180);
+        cmbPesStatusCucian.Name = "cmbPesStatusCucian";
+        cmbPesStatusCucian.Size = new Size(164, 23);
+
+        lblPesStatusBayar.AutoSize = true;
+        lblPesStatusBayar.Font = new Font("Segoe UI", 8F);
+        lblPesStatusBayar.ForeColor = Color.FromArgb(89, 107, 96);
+        lblPesStatusBayar.Location = new Point(190, 162);
+        lblPesStatusBayar.Text = "Status Pembayaran";
+
+        cmbPesStatusBayar.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbPesStatusBayar.Font = new Font("Segoe UI", 9F);
+        cmbPesStatusBayar.Location = new Point(190, 180);
+        cmbPesStatusBayar.Name = "cmbPesStatusBayar";
+        cmbPesStatusBayar.Size = new Size(164, 23);
+
+        btnPesUpdateStatus.BackColor = Color.FromArgb(14, 112, 76);
+        btnPesUpdateStatus.Cursor = Cursors.Hand;
+        btnPesUpdateStatus.FlatAppearance.BorderSize = 0;
+        btnPesUpdateStatus.FlatStyle = FlatStyle.Flat;
+        btnPesUpdateStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        btnPesUpdateStatus.ForeColor = Color.White;
+        btnPesUpdateStatus.Location = new Point(14, 212);
+        btnPesUpdateStatus.Name = "btnPesUpdateStatus";
+        btnPesUpdateStatus.Size = new Size(164, 32);
+        btnPesUpdateStatus.Text = "Simpan Status";
+        btnPesUpdateStatus.UseVisualStyleBackColor = false;
+        btnPesUpdateStatus.Click += btnPesUpdateStatus_Click;
+
+        btnPesDelete.BackColor = Color.FromArgb(201, 74, 74);
+        btnPesDelete.Cursor = Cursors.Hand;
+        btnPesDelete.FlatAppearance.BorderSize = 0;
+        btnPesDelete.FlatStyle = FlatStyle.Flat;
+        btnPesDelete.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        btnPesDelete.ForeColor = Color.White;
+        btnPesDelete.Location = new Point(190, 212);
+        btnPesDelete.Name = "btnPesDelete";
+        btnPesDelete.Size = new Size(164, 32);
+        btnPesDelete.Text = "Hapus Pesanan";
+        btnPesDelete.UseVisualStyleBackColor = false;
+        btnPesDelete.Click += btnPesDelete_Click;
+
+        lblPesDetailHint.AutoSize = false;
+        lblPesDetailHint.Font = new Font("Segoe UI", 7.5F);
+        lblPesDetailHint.ForeColor = Color.FromArgb(128, 143, 134);
+        lblPesDetailHint.Location = new Point(14, 248);
+        lblPesDetailHint.Name = "lblPesDetailHint";
+        lblPesDetailHint.Size = new Size(342, 16);
+        lblPesDetailHint.Text = "Pilih pesanan pada tabel di kiri untuk kelola status atau hapus.";
+
+        //
+        // pnlPesRightSpacer
+        //
+        pnlPesRightSpacer.Dock = DockStyle.Top;
+        pnlPesRightSpacer.Location = new Point(14, 270);
+        pnlPesRightSpacer.Name = "pnlPesRightSpacer";
+        pnlPesRightSpacer.Size = new Size(371, 8);
+
+        //
+        // grpPesananForm (Formulir Buat Pesanan Baru - Kanan Bawah)
+        //
+        grpPesananForm.BackColor = Color.White;
+        grpPesananForm.Controls.Add(lblPesFormHint);
+        grpPesananForm.Controls.Add(btnPesReset);
+        grpPesananForm.Controls.Add(btnPesCreate);
+        grpPesananForm.Controls.Add(pnlPesEstimasi);
+        grpPesananForm.Controls.Add(cmbPesBayar);
+        grpPesananForm.Controls.Add(lblPesBayar);
+        grpPesananForm.Controls.Add(txtPesJumlah);
+        grpPesananForm.Controls.Add(lblPesJumlah);
+        grpPesananForm.Controls.Add(cmbPesLayanan);
+        grpPesananForm.Controls.Add(lblPesLayanan);
+        grpPesananForm.Controls.Add(cmbPesPelanggan);
+        grpPesananForm.Controls.Add(lblPesPelanggan);
+        grpPesananForm.Dock = DockStyle.Fill;
+        grpPesananForm.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        grpPesananForm.ForeColor = Color.FromArgb(36, 57, 46);
+        grpPesananForm.Location = new Point(14, 278);
+        grpPesananForm.Name = "grpPesananForm";
+        grpPesananForm.Size = new Size(371, 306);
+        grpPesananForm.Text = "Buat Pesanan Baru";
+
+        lblPesPelanggan.AutoSize = true;
+        lblPesPelanggan.Font = new Font("Segoe UI", 8.5F);
+        lblPesPelanggan.ForeColor = Color.FromArgb(89, 107, 96);
+        lblPesPelanggan.Location = new Point(14, 21);
+        lblPesPelanggan.Text = "Pelanggan";
+
+        cmbPesPelanggan.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbPesPelanggan.Font = new Font("Segoe UI", 9F);
+        cmbPesPelanggan.Location = new Point(14, 38);
+        cmbPesPelanggan.Name = "cmbPesPelanggan";
+        cmbPesPelanggan.Size = new Size(340, 23);
+
+        lblPesLayanan.AutoSize = true;
+        lblPesLayanan.Font = new Font("Segoe UI", 8.5F);
+        lblPesLayanan.ForeColor = Color.FromArgb(89, 107, 96);
+        lblPesLayanan.Location = new Point(14, 67);
+        lblPesLayanan.Text = "Jenis Layanan";
+
+        cmbPesLayanan.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbPesLayanan.Font = new Font("Segoe UI", 9F);
+        cmbPesLayanan.Location = new Point(14, 84);
+        cmbPesLayanan.Name = "cmbPesLayanan";
+        cmbPesLayanan.Size = new Size(340, 23);
+        cmbPesLayanan.SelectedIndexChanged += cmbPesLayanan_SelectedIndexChanged;
+
+        lblPesJumlah.AutoSize = true;
+        lblPesJumlah.Font = new Font("Segoe UI", 8.5F);
+        lblPesJumlah.ForeColor = Color.FromArgb(89, 107, 96);
+        lblPesJumlah.Location = new Point(14, 113);
+        lblPesJumlah.Text = "Jumlah (kg)";
+
+        txtPesJumlah.Font = new Font("Segoe UI", 9F);
+        txtPesJumlah.Location = new Point(14, 130);
+        txtPesJumlah.Name = "txtPesJumlah";
+        txtPesJumlah.Size = new Size(164, 23);
+        txtPesJumlah.Text = "1";
+        txtPesJumlah.TextChanged += txtPesJumlah_TextChanged;
+
+        lblPesBayar.AutoSize = true;
+        lblPesBayar.Font = new Font("Segoe UI", 8.5F);
+        lblPesBayar.ForeColor = Color.FromArgb(89, 107, 96);
+        lblPesBayar.Location = new Point(190, 113);
+        lblPesBayar.Text = "Status Bayar Awal";
+
+        cmbPesBayar.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbPesBayar.Font = new Font("Segoe UI", 9F);
+        cmbPesBayar.Location = new Point(190, 130);
+        cmbPesBayar.Name = "cmbPesBayar";
+        cmbPesBayar.Size = new Size(164, 23);
+
+        pnlPesEstimasi.BackColor = Color.FromArgb(234, 247, 240);
+        pnlPesEstimasi.Controls.Add(lblPesEstimasiVal);
+        pnlPesEstimasi.Controls.Add(lblPesEstimasiTitle);
+        pnlPesEstimasi.Location = new Point(14, 162);
+        pnlPesEstimasi.Name = "pnlPesEstimasi";
+        pnlPesEstimasi.Size = new Size(340, 34);
+
+        lblPesEstimasiTitle.AutoSize = true;
+        lblPesEstimasiTitle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        lblPesEstimasiTitle.ForeColor = Color.FromArgb(14, 112, 76);
+        lblPesEstimasiTitle.Location = new Point(12, 9);
+        lblPesEstimasiTitle.Name = "lblPesEstimasiTitle";
+        lblPesEstimasiTitle.Text = "Estimasi Biaya";
+
+        lblPesEstimasiVal.AutoSize = false;
+        lblPesEstimasiVal.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        lblPesEstimasiVal.ForeColor = Color.FromArgb(22, 132, 91);
+        lblPesEstimasiVal.Location = new Point(150, 6);
+        lblPesEstimasiVal.Name = "lblPesEstimasiVal";
+        lblPesEstimasiVal.Size = new Size(178, 22);
+        lblPesEstimasiVal.Text = "Rp 0";
+        lblPesEstimasiVal.TextAlign = ContentAlignment.MiddleRight;
+
+        btnPesCreate.BackColor = Color.FromArgb(22, 132, 91);
+        btnPesCreate.Cursor = Cursors.Hand;
+        btnPesCreate.FlatAppearance.BorderSize = 0;
+        btnPesCreate.FlatStyle = FlatStyle.Flat;
+        btnPesCreate.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        btnPesCreate.ForeColor = Color.White;
+        btnPesCreate.Location = new Point(14, 206);
+        btnPesCreate.Name = "btnPesCreate";
+        btnPesCreate.Size = new Size(164, 34);
+        btnPesCreate.Text = "Simpan Pesanan";
+        btnPesCreate.UseVisualStyleBackColor = false;
+        btnPesCreate.Click += btnPesCreate_Click;
+
+        btnPesReset.BackColor = Color.FromArgb(245, 248, 246);
+        btnPesReset.Cursor = Cursors.Hand;
+        btnPesReset.FlatAppearance.BorderColor = Color.FromArgb(215, 226, 219);
+        btnPesReset.FlatStyle = FlatStyle.Flat;
+        btnPesReset.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        btnPesReset.ForeColor = Color.FromArgb(80, 96, 87);
+        btnPesReset.Location = new Point(190, 206);
+        btnPesReset.Name = "btnPesReset";
+        btnPesReset.Size = new Size(164, 34);
+        btnPesReset.Text = "Reset Form";
+        btnPesReset.UseVisualStyleBackColor = false;
+        btnPesReset.Click += btnPesReset_Click;
+
+        lblPesFormHint.AutoSize = false;
+        lblPesFormHint.Font = new Font("Segoe UI", 8F);
+        lblPesFormHint.ForeColor = Color.FromArgb(128, 143, 134);
+        lblPesFormHint.Location = new Point(14, 246);
+        lblPesFormHint.Name = "lblPesFormHint";
+        lblPesFormHint.Size = new Size(340, 38);
+        lblPesFormHint.Text = "Silakan login dulu sebagai Staf atau Owner di panel kiri bawah untuk mengelola dan membuat pesanan.";
+
+        //
+        // pnlPesananRight
+        //
+        pnlPesananRight.Controls.Add(grpPesananForm);
+        pnlPesananRight.Controls.Add(pnlPesRightSpacer);
+        pnlPesananRight.Controls.Add(grpPesananDetail);
+        pnlPesananRight.Dock = DockStyle.Right;
+        pnlPesananRight.Location = new Point(524, 0);
+        pnlPesananRight.Name = "pnlPesananRight";
+        pnlPesananRight.Padding = new Padding(14, 0, 0, 0);
+        pnlPesananRight.Size = new Size(385, 584);
+
+        //
+        // pnlPesanan
+        //
+        pnlPesanan.Controls.Add(pnlPesananLeft);
+        pnlPesanan.Controls.Add(pnlPesananRight);
+        pnlPesanan.Dock = DockStyle.Fill;
+        pnlPesanan.Location = new Point(18, 16);
+        pnlPesanan.Name = "pnlPesanan";
+        pnlPesanan.Size = new Size(909, 584);
+        pnlPesanan.Visible = false;
+
+        //
         // pnlContent
         //
         pnlContent.BackColor = Color.FromArgb(246, 248, 247);
         pnlContent.Controls.Add(pnlPlaceholder);
+        pnlContent.Controls.Add(pnlPesanan);
         pnlContent.Controls.Add(pnlPelanggan);
         pnlContent.Controls.Add(pnlLayanan);
         pnlContent.Dock = DockStyle.Fill;
@@ -1219,6 +1689,18 @@ partial class MainForm
         grpPelangganDetail.ResumeLayout(false);
         grpPelangganForm.ResumeLayout(false);
         grpPelangganForm.PerformLayout();
+        pnlPesanan.ResumeLayout(false);
+        pnlPesananLeft.ResumeLayout(false);
+        pnlPesananToolbar.ResumeLayout(false);
+        pnlPesananToolbar.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)dgvPesanan).EndInit();
+        pnlPesananRight.ResumeLayout(false);
+        grpPesananDetail.ResumeLayout(false);
+        grpPesananDetail.PerformLayout();
+        grpPesananForm.ResumeLayout(false);
+        grpPesananForm.PerformLayout();
+        pnlPesEstimasi.ResumeLayout(false);
+        pnlPesEstimasi.PerformLayout();
         ResumeLayout(false);
     }
 
