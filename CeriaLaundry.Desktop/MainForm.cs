@@ -60,7 +60,60 @@ public partial class MainForm : Form
         ConfigurePelangganGrid();
         ConfigurePesananGrid();
         InitPesananDropdowns();
+        ConfigureDashboardControl();
+        ConfigureLaporanControl();
+        ConfigureProsesControl();
         HighlightActiveMenu(btnMenuLayanan);
+    }
+
+    private void ConfigureProsesControl()
+    {
+        ucProses.ConfigureApi(_httpClient, _jsonOptions);
+        ucProses.ApiConnectionChanged += UpdateServerStatusBadge;
+    }
+
+    private void ConfigureLaporanControl()
+    {
+        ucLaporan.ConfigureApi(_httpClient, _jsonOptions);
+        ucLaporan.ApiConnectionChanged += UpdateServerStatusBadge;
+    }
+
+    private void ConfigureDashboardControl()
+    {
+        ucDashboard.ConfigureApi(_httpClient, _jsonOptions);
+        ucDashboard.CreateOrderRequested += async (_, _) => await OpenPesananMenuAsync();
+        ucDashboard.ViewAllOrdersRequested += async (_, _) => await OpenPesananMenuAsync();
+        ucDashboard.ApiConnectionChanged += UpdateServerStatusBadge;
+    }
+
+    private void UpdateServerStatusBadge(bool connected)
+    {
+        if (connected)
+        {
+            lblServerStatus.Text = "API Terhubung (localhost:3000)";
+            lblServerStatus.BackColor = Color.FromArgb(233, 247, 239);
+            lblServerStatus.ForeColor = Color.FromArgb(22, 132, 91);
+        }
+        else
+        {
+            lblServerStatus.Text = "API Belum Terhubung";
+            lblServerStatus.BackColor = Color.FromArgb(255, 240, 239);
+            lblServerStatus.ForeColor = Color.FromArgb(201, 74, 74);
+        }
+    }
+
+    private async Task OpenPesananMenuAsync()
+    {
+        HighlightActiveMenu(btnMenuPesanan);
+        ShowPesananPanel();
+        if (IsStaffLoggedIn())
+        {
+            await LoadPesananBundleAsync();
+        }
+        else
+        {
+            lblPesananCount.Text = "Perlu login";
+        }
     }
 
     // Menyiapkan kolom DataGridView agar rapi dan mudah dibaca
@@ -265,7 +318,43 @@ public partial class MainForm : Form
 
         HighlightActiveMenu(clicked);
 
-        if (clicked == btnMenuLayanan)
+        if (clicked == btnMenuDashboard)
+        {
+            ShowDashboardPanel();
+            if (IsStaffLoggedIn())
+            {
+                await ucDashboard.LoadDataAsync();
+            }
+            else
+            {
+                ucDashboard.ClearData();
+            }
+        }
+        else if (clicked == btnMenuLaporan)
+        {
+            ShowLaporanPanel();
+            if (IsStaffLoggedIn())
+            {
+                await ucLaporan.LoadDataAsync();
+            }
+            else
+            {
+                ucLaporan.ClearData();
+            }
+        }
+        else if (clicked == btnMenuProses)
+        {
+            ShowProsesPanel();
+            if (IsStaffLoggedIn())
+            {
+                await ucProses.LoadDataAsync();
+            }
+            else
+            {
+                ucProses.ClearData();
+            }
+        }
+        else if (clicked == btnMenuLayanan)
         {
             ShowLayananPanel();
         }
@@ -283,15 +372,7 @@ public partial class MainForm : Form
         }
         else if (clicked == btnMenuPesanan)
         {
-            ShowPesananPanel();
-            if (IsStaffLoggedIn())
-            {
-                await LoadPesananBundleAsync();
-            }
-            else
-            {
-                lblPesananCount.Text = "Perlu login";
-            }
+            await OpenPesananMenuAsync();
         }
         else
         {
@@ -304,8 +385,50 @@ public partial class MainForm : Form
             pnlLayanan.Visible = false;
             pnlPelanggan.Visible = false;
             pnlPesanan.Visible = false;
+            ucDashboard.Visible = false;
+            ucLaporan.Visible = false;
+            ucProses.Visible = false;
             pnlPlaceholder.Visible = true;
         }
+    }
+
+    private void ShowDashboardPanel()
+    {
+        lblPageTitle.Text = "Dashboard";
+        lblPageSubtitle.Text = "Ringkasan operasional Laundry Ceria dari server REST API.";
+        pnlPlaceholder.Visible = false;
+        ucLaporan.Visible = false;
+        ucProses.Visible = false;
+        pnlLayanan.Visible = false;
+        pnlPelanggan.Visible = false;
+        pnlPesanan.Visible = false;
+        ucDashboard.Visible = true;
+    }
+
+    private void ShowLaporanPanel()
+    {
+        lblPageTitle.Text = "Laporan & Pendapatan";
+        lblPageSubtitle.Text = "Pantau performa transaksi dan pendapatan Laundry Ceria.";
+        pnlPlaceholder.Visible = false;
+        ucDashboard.Visible = false;
+        ucProses.Visible = false;
+        pnlLayanan.Visible = false;
+        pnlPelanggan.Visible = false;
+        pnlPesanan.Visible = false;
+        ucLaporan.Visible = true;
+    }
+
+    private void ShowProsesPanel()
+    {
+        lblPageTitle.Text = "Proses Pengerjaan";
+        lblPageSubtitle.Text = "Perbarui tahapan pengerjaan agar setiap cucian selesai tepat waktu.";
+        pnlPlaceholder.Visible = false;
+        ucDashboard.Visible = false;
+        ucLaporan.Visible = false;
+        pnlLayanan.Visible = false;
+        pnlPelanggan.Visible = false;
+        pnlPesanan.Visible = false;
+        ucProses.Visible = true;
     }
 
     private void btnMenuLayanan_Click(object? sender, EventArgs e)
@@ -319,6 +442,9 @@ public partial class MainForm : Form
         lblPageTitle.Text = "Jenis Layanan";
         lblPageSubtitle.Text = "Kelola daftar layanan, harga, satuan, dan estimasi hari dari server REST API.";
         pnlPlaceholder.Visible = false;
+        ucDashboard.Visible = false;
+        ucLaporan.Visible = false;
+        ucProses.Visible = false;
         pnlPelanggan.Visible = false;
         pnlPesanan.Visible = false;
         pnlLayanan.Visible = true;
@@ -329,6 +455,9 @@ public partial class MainForm : Form
         lblPageTitle.Text = "Data Pelanggan";
         lblPageSubtitle.Text = "Kelola informasi pelanggan Laundry Ceria langsung dari server REST API.";
         pnlPlaceholder.Visible = false;
+        ucDashboard.Visible = false;
+        ucLaporan.Visible = false;
+        ucProses.Visible = false;
         pnlLayanan.Visible = false;
         pnlPesanan.Visible = false;
         pnlPelanggan.Visible = true;
@@ -339,6 +468,9 @@ public partial class MainForm : Form
         lblPageTitle.Text = "Pesanan Laundry";
         lblPageSubtitle.Text = "Buat, cari, filter, ubah status, dan kelola seluruh pesanan pelanggan.";
         pnlPlaceholder.Visible = false;
+        ucDashboard.Visible = false;
+        ucLaporan.Visible = false;
+        ucProses.Visible = false;
         pnlLayanan.Visible = false;
         pnlPelanggan.Visible = false;
         pnlPesanan.Visible = true;
@@ -402,7 +534,19 @@ public partial class MainForm : Form
                     UpdateAuthUI();
                     txtPassword.Clear();
 
-                    if (pnlPelanggan.Visible)
+                    if (ucDashboard.Visible)
+                    {
+                        await ucDashboard.LoadDataAsync();
+                    }
+                    else if (ucLaporan.Visible)
+                    {
+                        await ucLaporan.LoadDataAsync();
+                    }
+                    else if (ucProses.Visible)
+                    {
+                        await ucProses.LoadDataAsync();
+                    }
+                    else if (pnlPelanggan.Visible)
                     {
                         await LoadPelangganAsync();
                     }
@@ -462,12 +606,18 @@ public partial class MainForm : Form
         lblPesananCount.Text = "Perlu login";
 
         UpdateAuthUI();
+        ucDashboard.ClearData();
+        ucLaporan.ClearData();
+        ucProses.ClearData();
     }
 
     private void UpdateAuthUI()
     {
         bool loggedIn = _currentUser != null && !string.IsNullOrEmpty(_token);
         pnlLoggedIn.Visible = loggedIn;
+        ucDashboard.SetLoginState(loggedIn, _currentUser?.Nama);
+        ucLaporan.SetLoginState(loggedIn);
+        ucProses.SetLoginState(loggedIn);
 
         lblUsername.Visible = !loggedIn;
         txtUsername.Visible = !loggedIn;

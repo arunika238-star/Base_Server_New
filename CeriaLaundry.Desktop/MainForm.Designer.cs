@@ -43,6 +43,9 @@ partial class MainForm
 
     // Area konten utama
     private Panel pnlContent = null!;
+    private Controls.DashboardControl ucDashboard = null!;
+    private Controls.LaporanControl ucLaporan = null!;
+    private Controls.ProsesControl ucProses = null!;
 
     // Panel menu Layanan (Master-Detail satu layar sesuai modul)
     private Panel pnlLayanan = null!;
@@ -198,6 +201,9 @@ partial class MainForm
         lblPageSubtitle = new Label();
         lblServerStatus = new Label();
         pnlContent = new Panel();
+        ucDashboard = new Controls.DashboardControl();
+        ucLaporan = new Controls.LaporanControl();
+        ucProses = new Controls.ProsesControl();
         pnlLayanan = new Panel();
         pnlLayananLeft = new Panel();
         pnlToolbar = new Panel();
@@ -1630,10 +1636,40 @@ partial class MainForm
         pnlPesanan.Visible = false;
 
         //
+        // ucDashboard (Menu Dashboard sebagai UserControl terpisah)
+        //
+        ucDashboard.Dock = DockStyle.Fill;
+        ucDashboard.Location = new Point(18, 16);
+        ucDashboard.Name = "ucDashboard";
+        ucDashboard.Size = new Size(909, 584);
+        ucDashboard.Visible = false;
+
+        //
+        // ucLaporan (Menu Laporan sebagai UserControl terpisah)
+        //
+        ucLaporan.Dock = DockStyle.Fill;
+        ucLaporan.Location = new Point(18, 16);
+        ucLaporan.Name = "ucLaporan";
+        ucLaporan.Size = new Size(909, 584);
+        ucLaporan.Visible = false;
+
+        //
+        // ucProses (Menu Proses Laundry sebagai UserControl terpisah)
+        //
+        ucProses.Dock = DockStyle.Fill;
+        ucProses.Location = new Point(18, 16);
+        ucProses.Name = "ucProses";
+        ucProses.Size = new Size(909, 584);
+        ucProses.Visible = false;
+
+        //
         // pnlContent
         //
         pnlContent.BackColor = Color.FromArgb(246, 248, 247);
         pnlContent.Controls.Add(pnlPlaceholder);
+        pnlContent.Controls.Add(ucProses);
+        pnlContent.Controls.Add(ucLaporan);
+        pnlContent.Controls.Add(ucDashboard);
         pnlContent.Controls.Add(pnlPesanan);
         pnlContent.Controls.Add(pnlPelanggan);
         pnlContent.Controls.Add(pnlLayanan);
