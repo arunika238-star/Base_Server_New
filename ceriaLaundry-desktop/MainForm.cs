@@ -63,7 +63,16 @@ public partial class MainForm : Form
         ConfigureDashboardControl();
         ConfigureLaporanControl();
         ConfigureProsesControl();
+        ConfigurePembayaranControl();
         HighlightActiveMenu(btnMenuLayanan);
+        StartAutoRefresh();
+        
+    }
+
+    private void ConfigurePembayaranControl()
+    {
+        ucPembayaran.ConfigureApi(_httpClient, _jsonOptions);
+        ucPembayaran.ApiConnectionChanged += UpdateServerStatusBadge;
     }
 
     private void ConfigureProsesControl()
@@ -342,6 +351,18 @@ public partial class MainForm : Form
                 ucLaporan.ClearData();
             }
         }
+        else if (clicked == btnMenuPembayaran)
+        {
+            ShowPembayaranPanel();
+            if (IsStaffLoggedIn())
+            {
+                await ucPembayaran.LoadDataAsync();
+            }
+            else
+            {
+                ucPembayaran.ClearData();
+            }
+        }
         else if (clicked == btnMenuProses)
         {
             ShowProsesPanel();
@@ -388,8 +409,23 @@ public partial class MainForm : Form
             ucDashboard.Visible = false;
             ucLaporan.Visible = false;
             ucProses.Visible = false;
+            ucPembayaran.Visible = false;
             pnlPlaceholder.Visible = true;
         }
+    }
+
+    private void ShowPembayaranPanel()
+    {
+        lblPageTitle.Text = "Pembayaran";
+        lblPageSubtitle.Text = "Pantau pembayaran masuk dan konfirmasi transaksi pelanggan.";
+        pnlPlaceholder.Visible = false;
+        ucDashboard.Visible = false;
+        ucLaporan.Visible = false;
+        ucProses.Visible = false;
+        pnlLayanan.Visible = false;
+        pnlPelanggan.Visible = false;
+        pnlPesanan.Visible = false;
+        ucPembayaran.Visible = true;
     }
 
     private void ShowDashboardPanel()
@@ -399,6 +435,7 @@ public partial class MainForm : Form
         pnlPlaceholder.Visible = false;
         ucLaporan.Visible = false;
         ucProses.Visible = false;
+        ucPembayaran.Visible = false;
         pnlLayanan.Visible = false;
         pnlPelanggan.Visible = false;
         pnlPesanan.Visible = false;
@@ -412,6 +449,7 @@ public partial class MainForm : Form
         pnlPlaceholder.Visible = false;
         ucDashboard.Visible = false;
         ucProses.Visible = false;
+        ucPembayaran.Visible = false;
         pnlLayanan.Visible = false;
         pnlPelanggan.Visible = false;
         pnlPesanan.Visible = false;
@@ -425,6 +463,7 @@ public partial class MainForm : Form
         pnlPlaceholder.Visible = false;
         ucDashboard.Visible = false;
         ucLaporan.Visible = false;
+        ucPembayaran.Visible = false;
         pnlLayanan.Visible = false;
         pnlPelanggan.Visible = false;
         pnlPesanan.Visible = false;
@@ -445,6 +484,7 @@ public partial class MainForm : Form
         ucDashboard.Visible = false;
         ucLaporan.Visible = false;
         ucProses.Visible = false;
+        ucPembayaran.Visible = false;
         pnlPelanggan.Visible = false;
         pnlPesanan.Visible = false;
         pnlLayanan.Visible = true;
@@ -458,6 +498,7 @@ public partial class MainForm : Form
         ucDashboard.Visible = false;
         ucLaporan.Visible = false;
         ucProses.Visible = false;
+        ucPembayaran.Visible = false;
         pnlLayanan.Visible = false;
         pnlPesanan.Visible = false;
         pnlPelanggan.Visible = true;
@@ -471,6 +512,7 @@ public partial class MainForm : Form
         ucDashboard.Visible = false;
         ucLaporan.Visible = false;
         ucProses.Visible = false;
+        ucPembayaran.Visible = false;
         pnlLayanan.Visible = false;
         pnlPelanggan.Visible = false;
         pnlPesanan.Visible = true;
@@ -546,6 +588,10 @@ public partial class MainForm : Form
                     {
                         await ucProses.LoadDataAsync();
                     }
+                    else if (ucPembayaran.Visible)
+                    {
+                        await ucPembayaran.LoadDataAsync();
+                    }
                     else if (pnlPelanggan.Visible)
                     {
                         await LoadPelangganAsync();
@@ -609,6 +655,7 @@ public partial class MainForm : Form
         ucDashboard.ClearData();
         ucLaporan.ClearData();
         ucProses.ClearData();
+        ucPembayaran.ClearData();
     }
 
     private void UpdateAuthUI()
@@ -618,6 +665,7 @@ public partial class MainForm : Form
         ucDashboard.SetLoginState(loggedIn, _currentUser?.Nama);
         ucLaporan.SetLoginState(loggedIn);
         ucProses.SetLoginState(loggedIn);
+        ucPembayaran.SetLoginState(loggedIn);
 
         lblUsername.Visible = !loggedIn;
         txtUsername.Visible = !loggedIn;

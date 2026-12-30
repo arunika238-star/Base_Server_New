@@ -9,6 +9,9 @@ public partial class ProsesControl : UserControl
     private HttpClient? _httpClient;
     private JsonSerializerOptions? _jsonOptions;
     private bool _isLoggedIn;
+    private bool _isLoading;
+    private bool _isUpdatingStatus;
+    private string? _lastOrdersJson;
     private List<Pesanan> _orders = new();
 
     // Event agar MainForm memperbarui indikator status API di header
@@ -39,6 +42,7 @@ public partial class ProsesControl : UserControl
     public void ClearData()
     {
         _orders.Clear();
+        _lastOrdersJson = null;
         RenderBoard();
         if (!_isLoggedIn)
         {
@@ -47,24 +51,36 @@ public partial class ProsesControl : UserControl
     }
 
     // Mengambil daftar pesanan dari GET /api/pesanan (sama seperti ProsesPage.tsx & StafPesananScreen.tsx)
-    public async Task LoadDataAsync()
+    public async Task LoadDataAsync(bool isAutoRefresh = false)
     {
-        if (_httpClient == null || _jsonOptions == null) return;
+        if (_httpClient == null || _jsonOptions == null || _isLoading) return;
+        if (isAutoRefresh && (_isUpdatingStatus || IsAnyStatusDropdownOpen())) return;
 
         if (!_isLoggedIn)
         {
-            ClearData();
+            if (!isAutoRefresh) ClearData();
             return;
         }
 
+        _isLoading = true;
         try
         {
-            btnRefresh.Enabled = false;
-            btnRefresh.Text = "Memuat...";
+            if (!isAutoRefresh)
+            {
+                btnRefresh.Enabled = false;
+                btnRefresh.Text = "Memuat...";
+            }
 
             var response = await _httpClient.GetAsync("pesanan");
             if (!response.IsSuccessStatusCode)
             {
+                if (isAutoRefresh)
+                {
+                    if ((int)response.StatusCode >= 500)
+                        ApiConnectionChanged?.Invoke(false);
+                    return;
+                }
+
                 var errMsg = await ReadErrorMessageAsync(response);
                 MessageBox.Show(
                     errMsg,
@@ -77,27 +93,61 @@ public partial class ProsesControl : UserControl
 
             var result = await response.Content
                 .ReadFromJsonAsync<ApiResponse<List<Pesanan>>>(_jsonOptions);
-            _orders = result?.Data ?? new List<Pesanan>();
+            var nextOrders = result?.Data ?? new List<Pesanan>();
+            var nextJson = JsonSerializer.Serialize(nextOrders, _jsonOptions);
 
-            RenderBoard();
-            UpdateSummaryText();
+            if (!isAutoRefresh || nextJson != _lastOrdersJson)
+            {
+                _orders = nextOrders;
+                _lastOrdersJson = nextJson;
+                RenderBoard();
+                UpdateSummaryText();
+            }
+
             ApiConnectionChanged?.Invoke(true);
         }
-        catch (HttpRequestException ex)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             ApiConnectionChanged?.Invoke(false);
-            MessageBox.Show(
-                $"Gagal terhubung ke server REST API.\nPastikan base_server sudah dijalankan.\n\nDetail: {ex.Message}",
-                "Koneksi Gagal",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error
-            );
+            if (!isAutoRefresh)
+            {
+                MessageBox.Show(
+                    $"Gagal terhubung ke server REST API.\nPastikan base_server sudah dijalankan.\n\nDetail: {ex.Message}",
+                    "Koneksi Gagal",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
         }
         finally
         {
-            btnRefresh.Enabled = true;
-            btnRefresh.Text = "Refresh Data";
+            _isLoading = false;
+            if (!isAutoRefresh)
+            {
+                btnRefresh.Enabled = true;
+                btnRefresh.Text = "Refresh Data";
+            }
         }
+    }
+
+    private bool IsAnyStatusDropdownOpen()
+    {
+        return HasOpenComboBox(listDiterima) ||
+               HasOpenComboBox(listDicuci) ||
+               HasOpenComboBox(listDisetrika) ||
+               HasOpenComboBox(listSiapDiambil);
+    }
+
+    private static bool HasOpenComboBox(Control parent)
+    {
+        foreach (Control c in parent.Controls)
+        {
+            if (c is ComboBox cmb && (cmb.DroppedDown || cmb.Focused))
+                return true;
+            if (c.HasChildren && HasOpenComboBox(c))
+                return true;
+        }
+        return false;
     }
 
     private void UpdateSummaryText(string? prefix = null)
@@ -123,6 +173,11 @@ public partial class ProsesControl : UserControl
     {
         var items = _orders.Where(o => o.StatusCucian == stageValue).ToList();
         lblCount.Text = items.Count.ToString();
+
+        var scrollPos = new Point(
+            Math.Abs(listPanel.AutoScrollPosition.X),
+            Math.Abs(listPanel.AutoScrollPosition.Y)
+        );
 
         listPanel.SuspendLayout();
         listPanel.Controls.Clear();
@@ -157,6 +212,10 @@ public partial class ProsesControl : UserControl
         }
 
         listPanel.ResumeLayout();
+        if (scrollPos.Y > 0)
+        {
+            listPanel.AutoScrollPosition = scrollPos;
+        }
     }
 
     private Panel CreateOrderCard(Pesanan order)
@@ -286,6 +345,7 @@ public partial class ProsesControl : UserControl
 
         string prevStatus = order.StatusCucian;
         cmbStatus.Enabled = false;
+        _isUpdatingStatus = true;
 
         try
         {
@@ -311,6 +371,7 @@ public partial class ProsesControl : UserControl
                         _orders[idx].StatusCucian = nextStatus;
                 }
 
+                _lastOrdersJson = JsonSerializer.Serialize(_orders, _jsonOptions);
                 ApiConnectionChanged?.Invoke(true);
                 RenderBoard();
                 UpdateSummaryText(
@@ -341,6 +402,10 @@ public partial class ProsesControl : UserControl
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error
             );
+        }
+        finally
+        {
+            _isUpdatingStatus = false;
         }
     }
 

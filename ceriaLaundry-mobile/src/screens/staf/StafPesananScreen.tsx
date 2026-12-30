@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '../../hooks/useAutoRefresh';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -81,6 +82,8 @@ export function StafPesananScreen() {
       setRefreshing(false);
     }
   }, []);
+
+  useAutoRefresh(async () => { const [p, c, s] = await Promise.all([fetchPesanan(), fetchPelanggan(), fetchLayanan()]); setOrders(p); setCustomers(c); setServices(s); });
 
   useEffect(() => {
     loadAll();

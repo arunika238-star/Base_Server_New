@@ -17,6 +17,9 @@ public partial class LaporanControl : UserControl
     private HttpClient? _httpClient;
     private JsonSerializerOptions? _jsonOptions;
     private bool _isLoggedIn;
+    private bool _isLoading;
+    private bool _isExporting;
+    private string? _lastSummaryJson;
 
     // Data laporan terakhir dari GET /api/dashboard
     private DashboardSummary? _summary;
@@ -64,6 +67,7 @@ public partial class LaporanControl : UserControl
     public void ClearData()
     {
         _summary = null;
+        _lastSummaryJson = null;
         _tahunLaporan = DateTime.Now.Year.ToString();
         _monthlyTotals = new int[12];
         _maxMonthly = 100000;
@@ -84,24 +88,36 @@ public partial class LaporanControl : UserControl
     }
 
     // Mengambil data ringkasan laporan dari GET /api/dashboard (sama seperti LaporanPage.tsx)
-    public async Task LoadDataAsync()
+    public async Task LoadDataAsync(bool isAutoRefresh = false)
     {
-        if (_httpClient == null || _jsonOptions == null) return;
+        if (_httpClient == null || _jsonOptions == null || _isLoading) return;
+        if (isAutoRefresh && _isExporting) return;
 
         if (!_isLoggedIn)
         {
-            ClearData();
+            if (!isAutoRefresh) ClearData();
             return;
         }
 
+        _isLoading = true;
         try
         {
-            btnRefresh.Enabled = false;
-            btnRefresh.Text = "Memuat...";
+            if (!isAutoRefresh)
+            {
+                btnRefresh.Enabled = false;
+                btnRefresh.Text = "Memuat...";
+            }
 
             var response = await _httpClient.GetAsync("dashboard");
             if (!response.IsSuccessStatusCode)
             {
+                if (isAutoRefresh)
+                {
+                    if ((int)response.StatusCode >= 500)
+                        ApiConnectionChanged?.Invoke(false);
+                    return;
+                }
+
                 var errMsg = await ReadErrorMessageAsync(response);
                 MessageBox.Show(
                     errMsg,
@@ -117,30 +133,42 @@ public partial class LaporanControl : UserControl
 
             if (result?.Data != null)
             {
-                BindSummary(result.Data);
+                var summaryJson = JsonSerializer.Serialize(result.Data, _jsonOptions);
+                if (!isAutoRefresh || summaryJson != _lastSummaryJson)
+                {
+                    _lastSummaryJson = summaryJson;
+                    BindSummary(result.Data, isAutoRefresh);
+                }
             }
 
             lblStatusInfo.Text = "Data laporan berhasil dimuat dari server.";
             ApiConnectionChanged?.Invoke(true);
         }
-        catch (HttpRequestException ex)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             ApiConnectionChanged?.Invoke(false);
-            MessageBox.Show(
-                $"Gagal terhubung ke server REST API.\nPastikan base_server sudah dijalankan.\n\nDetail: {ex.Message}",
-                "Koneksi Gagal",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error
-            );
+            if (!isAutoRefresh)
+            {
+                MessageBox.Show(
+                    $"Gagal terhubung ke server REST API.\nPastikan base_server sudah dijalankan.\n\nDetail: {ex.Message}",
+                    "Koneksi Gagal",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
         }
         finally
         {
-            btnRefresh.Enabled = true;
-            btnRefresh.Text = "Refresh Data";
+            _isLoading = false;
+            if (!isAutoRefresh)
+            {
+                btnRefresh.Enabled = true;
+                btnRefresh.Text = "Refresh Data";
+            }
         }
     }
 
-    private void BindSummary(DashboardSummary summary)
+    private void BindSummary(DashboardSummary summary, bool preserveHover = false)
     {
         _summary = summary;
 
@@ -188,7 +216,10 @@ public partial class LaporanControl : UserControl
         }
 
         _maxMonthly = Math.Max(_monthlyTotals.Max(), 100000);
-        _hoveredBarIndex = -1;
+        if (!preserveHover)
+        {
+            _hoveredBarIndex = -1;
+        }
         pnlChartCanvas.Invalidate();
     }
 
@@ -367,7 +398,15 @@ public partial class LaporanControl : UserControl
             Text = "Pratinjau Ekspor Laporan (bisa pilih Microsoft Print to PDF)"
         };
 
-        preview.ShowDialog(FindForm());
+        _isExporting = true;
+        try
+        {
+            preview.ShowDialog(FindForm());
+        }
+        finally
+        {
+            _isExporting = false;
+        }
     }
 
     private void PrintReportPage(object sender, PrintPageEventArgs e)

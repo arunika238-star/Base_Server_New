@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '../../hooks/useAutoRefresh';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -62,6 +63,8 @@ export function BuatPesananScreen() {
       setLoadingList(false);
     }
   }, []);
+
+  useAutoRefresh(async () => setLayananList(await fetchLayanan()));
 
   useEffect(() => {
     loadServices();

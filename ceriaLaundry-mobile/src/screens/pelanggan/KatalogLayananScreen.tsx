@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '../../hooks/useAutoRefresh';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -47,6 +48,8 @@ export function KatalogLayananScreen() {
       setRefreshing(false);
     }
   }, []);
+
+  useAutoRefresh(async () => setList(await fetchLayanan()));
 
   useEffect(() => {
     loadData();

@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '../../hooks/useAutoRefresh';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -48,6 +49,8 @@ export function StafPelangganScreen() {
       setRefreshing(false);
     }
   }, []);
+
+  useAutoRefresh(async () => setList(await fetchPelanggan()));
 
   useEffect(() => {
     loadData();

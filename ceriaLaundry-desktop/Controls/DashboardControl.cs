@@ -10,6 +10,9 @@ public partial class DashboardControl : UserControl
     private JsonSerializerOptions? _jsonOptions;
     private bool _isLoggedIn;
     private string? _userName;
+    private bool _isLoading;
+    private string? _lastSummaryJson;
+    private string? _lastServicesJson;
 
     // Event agar MainForm tetap menjadi satu-satunya jendela yang mengatur navigasi & status API
     public event EventHandler? CreateOrderRequested;
@@ -60,6 +63,9 @@ public partial class DashboardControl : UserControl
     // Membersihkan data saat user logout
     public void ClearData()
     {
+        _lastSummaryJson = null;
+        _lastServicesJson = null;
+
         lblStatPesananValue.Text = "0";
         lblStatPesananFoot.Text = "0 selesai";
 
@@ -85,20 +91,24 @@ public partial class DashboardControl : UserControl
     }
 
     // Mengambil data dari GET /api/dashboard (butuh JWT) dan GET /api/layanan (publik)
-    public async Task LoadDataAsync()
+    public async Task LoadDataAsync(bool isAutoRefresh = false)
     {
-        if (_httpClient == null || _jsonOptions == null) return;
+        if (_httpClient == null || _jsonOptions == null || _isLoading) return;
 
         if (!_isLoggedIn)
         {
-            ClearData();
+            if (!isAutoRefresh) ClearData();
             return;
         }
 
+        _isLoading = true;
         try
         {
-            btnRefresh.Enabled = false;
-            btnRefresh.Text = "Memuat...";
+            if (!isAutoRefresh)
+            {
+                btnRefresh.Enabled = false;
+                btnRefresh.Text = "Memuat...";
+            }
 
             var dashboardTask = _httpClient.GetAsync("dashboard");
             var layananTask = _httpClient.GetAsync("layanan");
@@ -110,6 +120,13 @@ public partial class DashboardControl : UserControl
 
             if (!dashResponse.IsSuccessStatusCode)
             {
+                if (isAutoRefresh)
+                {
+                    if ((int)dashResponse.StatusCode >= 500)
+                        ApiConnectionChanged?.Invoke(false);
+                    return;
+                }
+
                 var errMsg = await ReadErrorMessageAsync(dashResponse);
                 MessageBox.Show(
                     errMsg,
@@ -134,10 +151,23 @@ public partial class DashboardControl : UserControl
 
             if (summary != null)
             {
-                BindSummary(summary);
+                var summaryJson = JsonSerializer.Serialize(summary, _jsonOptions);
+                if (!isAutoRefresh || summaryJson != _lastSummaryJson)
+                {
+                    _lastSummaryJson = summaryJson;
+                    BindSummary(summary);
+                }
             }
 
-            BindServices(layananList);
+            if (layananResponse.IsSuccessStatusCode)
+            {
+                var servicesJson = JsonSerializer.Serialize(layananList, _jsonOptions);
+                if (!isAutoRefresh || servicesJson != _lastServicesJson)
+                {
+                    _lastServicesJson = servicesJson;
+                    BindServices(layananList);
+                }
+            }
 
             lblStatusInfo.Text = string.IsNullOrWhiteSpace(_userName)
                 ? "Data dashboard berhasil dimuat dari server."
@@ -145,20 +175,27 @@ public partial class DashboardControl : UserControl
 
             ApiConnectionChanged?.Invoke(true);
         }
-        catch (HttpRequestException ex)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             ApiConnectionChanged?.Invoke(false);
-            MessageBox.Show(
-                $"Gagal terhubung ke server REST API.\nPastikan base_server sudah dijalankan.\n\nDetail: {ex.Message}",
-                "Koneksi Gagal",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error
-            );
+            if (!isAutoRefresh)
+            {
+                MessageBox.Show(
+                    $"Gagal terhubung ke server REST API.\nPastikan base_server sudah dijalankan.\n\nDetail: {ex.Message}",
+                    "Koneksi Gagal",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
         }
         finally
         {
-            btnRefresh.Enabled = true;
-            btnRefresh.Text = "Refresh Data";
+            _isLoading = false;
+            if (!isAutoRefresh)
+            {
+                btnRefresh.Enabled = true;
+                btnRefresh.Text = "Refresh Data";
+            }
         }
     }
 
@@ -177,7 +214,13 @@ public partial class DashboardControl : UserControl
         lblStatProsesValue.Text = summary.PerluDiproses.ToString("N0");
         lblStatProsesFoot.Text = $"Belum bayar: Rp {summary.TotalBelumBayar:N0}";
 
-        // Tabel 5 pesanan terbaru
+        // Tabel 5 pesanan terbaru (pertahankan baris terpilih & posisi scroll)
+        int? selectedOrderId = dgvRecentOrders.SelectedRows.Count > 0 &&
+                               dgvRecentOrders.SelectedRows[0].DataBoundItem is Pesanan selOrder
+            ? selOrder.Id
+            : null;
+        int orderScroll = dgvRecentOrders.FirstDisplayedScrollingRowIndex;
+
         var recentOrders = summary.PesananTerbaru ?? new List<Pesanan>();
         dgvRecentOrders.DataSource = null;
         dgvRecentOrders.DataSource = recentOrders;
@@ -186,6 +229,15 @@ public partial class DashboardControl : UserControl
         {
             lblOrdersEmpty.Text = "Belum ada pesanan masuk.";
         }
+        else if (selectedOrderId.HasValue)
+        {
+            RestoreRowSelection(dgvRecentOrders, item => item is Pesanan p && p.Id == selectedOrderId.Value);
+        }
+        else
+        {
+            dgvRecentOrders.ClearSelection();
+        }
+        RestoreScroll(dgvRecentOrders, orderScroll);
 
         // Daftar aktivitas (maks. 3 pesanan terbaru, sama seperti Dashboard web)
         RenderActivities(recentOrders.Take(3).ToList());
@@ -194,6 +246,12 @@ public partial class DashboardControl : UserControl
     private void BindServices(List<Layanan> services)
     {
         lblServicesCount.Text = $"{services.Count} layanan";
+
+        string? selectedServiceName = dgvServices.SelectedRows.Count > 0 &&
+                                        dgvServices.SelectedRows[0].DataBoundItem is LayananRingkasRow selSvc
+            ? selSvc.Nama
+            : null;
+        int serviceScroll = dgvServices.FirstDisplayedScrollingRowIndex;
 
         var topServices = services.Take(5).Select(s =>
         {
@@ -212,6 +270,43 @@ public partial class DashboardControl : UserControl
         if (topServices.Count == 0)
         {
             lblServicesEmpty.Text = "Belum ada layanan tersedia.";
+        }
+        else if (!string.IsNullOrEmpty(selectedServiceName))
+        {
+            RestoreRowSelection(dgvServices, item => item is LayananRingkasRow r && r.Nama == selectedServiceName);
+        }
+        else
+        {
+            dgvServices.ClearSelection();
+        }
+        RestoreScroll(dgvServices, serviceScroll);
+    }
+
+    private static void RestoreRowSelection(DataGridView grid, Func<object?, bool> predicate)
+    {
+        grid.ClearSelection();
+        for (int i = 0; i < grid.Rows.Count; i++)
+        {
+            if (predicate(grid.Rows[i].DataBoundItem))
+            {
+                grid.Rows[i].Selected = true;
+                return;
+            }
+        }
+    }
+
+    private static void RestoreScroll(DataGridView grid, int scrollIndex)
+    {
+        if (scrollIndex >= 0 && scrollIndex < grid.RowCount)
+        {
+            try
+            {
+                grid.FirstDisplayedScrollingRowIndex = scrollIndex;
+            }
+            catch
+            {
+                // Abaikan bila grid belum siap/tersembunyi
+            }
         }
     }
 

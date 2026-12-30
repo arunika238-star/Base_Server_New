@@ -46,6 +46,7 @@ partial class MainForm
     private Controls.DashboardControl ucDashboard = null!;
     private Controls.LaporanControl ucLaporan = null!;
     private Controls.ProsesControl ucProses = null!;
+    private Controls.PembayaranControl ucPembayaran = null!;
 
     // Panel menu Layanan (Master-Detail satu layar sesuai modul)
     private Panel pnlLayanan = null!;
@@ -204,6 +205,7 @@ partial class MainForm
         ucDashboard = new Controls.DashboardControl();
         ucLaporan = new Controls.LaporanControl();
         ucProses = new Controls.ProsesControl();
+        ucPembayaran = new Controls.PembayaranControl();
         pnlLayanan = new Panel();
         pnlLayananLeft = new Panel();
         pnlToolbar = new Panel();
@@ -1663,10 +1665,20 @@ partial class MainForm
         ucProses.Visible = false;
 
         //
+        // ucPembayaran (Menu Pembayaran sebagai UserControl terpisah)
+        //
+        ucPembayaran.Dock = DockStyle.Fill;
+        ucPembayaran.Location = new Point(18, 16);
+        ucPembayaran.Name = "ucPembayaran";
+        ucPembayaran.Size = new Size(909, 584);
+        ucPembayaran.Visible = false;
+
+        //
         // pnlContent
         //
         pnlContent.BackColor = Color.FromArgb(246, 248, 247);
         pnlContent.Controls.Add(pnlPlaceholder);
+        pnlContent.Controls.Add(ucPembayaran);
         pnlContent.Controls.Add(ucProses);
         pnlContent.Controls.Add(ucLaporan);
         pnlContent.Controls.Add(ucDashboard);

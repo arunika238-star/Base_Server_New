@@ -1,3 +1,4 @@
+import { useAutoRefresh } from '../../hooks/useAutoRefresh';
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -46,6 +47,8 @@ export function StafDashboardScreen() {
       setRefreshing(false);
     }
   }, []);
+
+  useAutoRefresh(async () => setSummary(await fetchDashboard()));
 
   useFocusEffect(
     useCallback(() => {
